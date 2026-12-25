@@ -572,7 +572,13 @@ function creaPalco({ tela, finestra, ridotto, suQuadro, piatto = false }) {
     // la lente insegue il puntatore, altrimenti riposa sul processore scelto
     const tranquilla = volo >= 0.999 && comparsa >= 0.98 && fondoVerso === 0 && fondo < 0.02 && lente.visibile;
     let meta = null;
-    if (puntatore && tranquilla) meta = sulPiano(puntatore.x, puntatore.y);
+    if (puntatore && tranquilla) {
+      meta = sulPiano(puntatore.x, puntatore.y);
+      if (sopra >= 0 && (vista === 'wafer' || vista === 'tipi')) {   // sul bordo nudo resta agganciata al chip più vicino
+        const cx = pos[sopra * 6 + 3], cy = pos[sopra * 6 + 4], dx = meta[0] - cx, dy = meta[1] - cy, d = Math.hypot(dx, dy), m = pos[sopra * 6 + 5] * 0.8;
+        if (d > m) meta = [cx + dx / d * m, cy + dy / d * m];
+      }
+    }
     else if (riposo >= 0) meta = [pos[riposo * 6 + 3], pos[riposo * 6 + 4]];
     if (meta) {
       if (!lente.pronta || fermo) { lente.x = meta[0]; lente.y = meta[1]; lente.pronta = true; }
@@ -581,10 +587,11 @@ function creaPalco({ tela, finestra, ridotto, suQuadro, piatto = false }) {
     }
     lente.forza = fermo ? (meta && tranquilla ? 1 : 0) : verso(lente.forza, meta && tranquilla ? 1 : 0, 9, dt);
     if (lente.forza < 0.01 && !(meta && tranquilla)) lente.forza = 0;
-    // vicino ai bordi si scosta quel tanto che basta per restare intera
+    // vicino ai bordi si scosta quel tanto che basta per restare intera e non finire sotto i comandi
     const [mx, my] = proietta(lente.x, lente.y), orlo = lente.raggio + 4;
+    const alto = Math.max(0, rett.y - 10), basso = Math.min(H, rett.y + rett.h + 10);
     lente.cx = lente.x + Math.max(0, orlo - mx) - Math.max(0, mx + orlo - W);
-    lente.cy = lente.y + Math.max(0, orlo - my) - Math.max(0, my + orlo - H);
+    lente.cy = lente.y + Math.max(0, alto + orlo - my) - Math.max(0, my + orlo - basso);
 
     // ---- disegno
     const ingrandisci = Math.max(1.01, (vista === 'wafer' || vista === 'tipi' ? (raggio < 220 ? 40 : 56) : 24) / latoDie);
