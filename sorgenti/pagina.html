@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Silicio, atlante dei processori</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Cerca tra {{TOTALE}} processori: core, anno, architettura, tipo, potenza, efficienza e sistema operativo consigliato.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%2317120c'/%3E%3Cpath fill='%23ffc81f' d='M6 12h5v5H6zM13 5h5v5h-5zM13 12h5v5h-5zM13 19h5v5h-5zM20 12h5v5h-5z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap">
+<style>
+/*{{stile.css}}*/
+</style>
+</head>
+<body>
+<a class="salta" href="#classifica">Vai alla classifica</a>
+
+<header class="testata">
+  <a class="marchio" href="#inizio" aria-label="Silicio, torna all’inizio">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15"/><path d="M6 12h5v5H6zM13 5h5v5h-5zM13 12h5v5h-5zM13 19h5v5h-5zM20 12h5v5h-5z"/></svg>
+    Silicio
+  </a>
+  <nav aria-label="Sezioni">
+    <a href="#classifica">Classifica</a>
+    <a href="#confronto">Confronto</a>
+    <a href="#metodo">Metodo</a>
+  </nav>
+  <button class="vai-cerca" id="vai-cerca" type="button">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
+    <span>Cerca</span>
+  </button>
+</header>
+
+<main>
+  <section class="scena" id="inizio" aria-labelledby="titolo">
+    <div class="palco" id="palco">
+      <div class="assi" id="assi" aria-hidden="true"></div>
+      <canvas id="tela" role="img" aria-label="Wafer di silicio con un die per ogni processore, dal 1971 al centro al 2026 sul bordo. Gli stessi dati sono nella classifica qui sotto."></canvas>
+      <div class="assi" id="assi-sopra" aria-hidden="true"></div>
+      <svg class="filo" id="filo" aria-hidden="true"><path class="filo-fuori"/><path class="filo-dentro"/></svg>
+      <div class="lente" id="lente" aria-hidden="true"><i></i></div>
+      <p class="lente-nome" id="lente-nome" aria-hidden="true"></p>
+    </div>
+
+    <div class="comandi">
+      <h1 id="titolo"><span id="totale">{{TOTALE}}</span> processori su un solo wafer</h1>
+      <p class="sotto">Ogni quadratino è un processore. Cercane uno: trovi core, anno, architettura, uso, punteggio e sistema operativo consigliato.</p>
+
+      <div class="cerca" role="search">
+        <label class="nascosto" for="cerca">Cerca un processore o un dispositivo</label>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
+        <input id="cerca" type="text" inputmode="search" enterkeyhint="search" placeholder="i7-2600, M4 Max, PS5…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="cerca-elenco" aria-autocomplete="list">
+        <button type="button" class="svuota" id="svuota" aria-label="Svuota la ricerca" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+        <div class="elenco" id="cerca-tenda" hidden>
+          <p class="elenco-nota" id="cerca-nota"></p>
+          <ul id="cerca-elenco" role="listbox" aria-label="Risultati"></ul>
+          <button type="button" class="elenco-tutti" id="cerca-tutti" hidden></button>
+        </div>
+      </div>
+      <p class="nascosto" role="status" id="annuncio"></p>
+
+      <div class="tipi" id="tipi" role="group" aria-label="Mostra solo un tipo di processore"></div>
+
+      <article class="breve" id="breve" aria-label="Processore sotto la lente"></article>
+    </div>
+
+    <div class="finestra" id="finestra" aria-hidden="true"></div>
+
+    <div class="viste">
+      <div class="viste-tasti" id="viste" role="group" aria-label="Disposizione dei processori">
+        <button type="button" data-vista="wafer" aria-pressed="true">Wafer</button>
+        <button type="button" data-vista="tempo" aria-pressed="false">Nel tempo</button>
+        <button type="button" data-vista="efficienza" aria-pressed="false">Efficienza</button>
+        <button type="button" data-vista="tipi" aria-pressed="false">Per tipo</button>
+      </div>
+      <p class="didascalia" id="didascalia">Carico i processori…</p>
+    </div>
+  </section>
+
+  <section class="campo carta" id="classifica" aria-labelledby="t-classifica">
+    <div class="dentro">
+      <div class="capo">
+        <h2 id="t-classifica">Classifica</h2>
+        <div class="peso">
+          <label for="peso">Quanto conta la potenza nel punteggio</label>
+          <input type="range" id="peso" min="0" max="100" step="5" value="70">
+          <output id="peso-testo" for="peso">70% potenza, 30% efficienza</output>
+        </div>
+      </div>
+      <div class="filtri">
+        <label>Tipo<select id="f-tipo"></select></label>
+        <label>Marca<select id="f-marca"></select></label>
+        <label>Sistema consigliato<select id="f-sistema"></select></label>
+        <label>Ordina per<select id="f-ordine">
+          <option value="S">Punteggio</option>
+          <option value="P">Potenza</option>
+          <option value="E">Efficienza</option>
+          <option value="s">Velocità di un solo core</option>
+          <option value="y">Più recenti</option>
+          <option value="v">Più vecchi</option>
+          <option value="c">Numero di core</option>
+          <option value="n">Nome</option>
+        </select></label>
+      </div>
+      <div class="stato-elenco">
+        <p id="conteggio"></p>
+        <div id="attivi" class="attivi"></div>
+      </div>
+      <table class="tavola" id="tavola">
+        <thead><tr><th scope="col" class="t-num">N.</th><th scope="col" class="t-nome" colspan="2">Processore</th><th scope="col" class="t-core">Core</th><th scope="col" class="t-anno">Anno</th><th scope="col" class="t-barra">Potenza</th><th scope="col" class="t-barra">Efficienza</th><th scope="col" class="t-punti">Punteggio</th></tr></thead>
+        <tbody id="righe"></tbody>
+      </table>
+      <nav class="pagine" id="pagine" aria-label="Pagine della classifica"></nav>
+    </div>
+  </section>
+
+  <section class="campo silicio" id="confronto" aria-labelledby="t-confronto">
+    <div class="dentro">
+      <h2 id="t-confronto">Confronto</h2>
+      <p class="verdetto" id="verdetto"></p>
+      <div class="sfida" id="sfida"></div>
+    </div>
+  </section>
+
+  <section class="campo giallo" id="metodo" aria-labelledby="t-metodo">
+    <div class="dentro">
+      <h2 id="t-metodo">Come nasce il punteggio</h2>
+      <p class="metodo-guida">La potenza va da 0 a 100 e ogni 10 punti raddoppia. Ecco dove cadono alcuni processori noti.</p>
+      <div class="scala" id="scala"></div>
+      <div class="metodo-voci">
+        <div><h3>Potenza</h3><p>Parte dai risultati medi di PassMark CPU Mark, che usa tutti i core insieme. Il 100 è il più veloce misurato, l’AMD Ryzen Threadripper PRO 9995WX.</p></div>
+        <div><h3>Efficienza</h3><p>È la potenza divisa per i watt dichiarati dal produttore, sulla stessa scala: 10 punti in più significano il doppio del lavoro con la stessa energia.</p></div>
+        <div><h3>Punteggio</h3><p>Pesa la potenza al 70% e l’efficienza al 30%. Puoi cambiare il peso nella classifica: si aggiorna tutto il sito.</p></div>
+        <div><h3>Sistema consigliato</h3><p>Dipende dall’architettura, dagli elenchi Microsoft dei processori supportati da Windows 11, dall’uso e da quanta potenza c’è davvero.</p></div>
+        <div><h3>Valori stimati</h3><p id="nota-stime"></p></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="piede">
+  <div class="dentro">
+    <p>I punteggi sono indici calcolati da questo sito, non risultati ufficiali. Fonti: <a href="https://github.com/felixsteinke/cpu-spec-dataset" rel="noopener">cpu-spec-dataset</a> (licenza AGPL-3.0), che raccoglie dati di <a href="https://www.cpubenchmark.net/" rel="noopener">PassMark</a>, <a href="https://www.intel.com/content/www/us/en/ark.html" rel="noopener">Intel ARK</a> e <a href="https://www.amd.com/en/products/specifications/processors.html" rel="noopener">AMD</a>; gli elenchi <a href="https://learn.microsoft.com/en-us/windows-hardware/design/minimum/windows-processor-requirements" rel="noopener">Microsoft</a> per Windows 11; schede compilate a mano per chip storici, Apple e ARM.</p>
+    <p>I nomi dei prodotti sono marchi dei rispettivi proprietari. Dati raccolti a dicembre 2026.</p>
+  </div>
+</footer>
+
+<dialog class="scheda" id="scheda" aria-labelledby="s-nome">
+  <div class="s-chip" id="s-chip">
+    <svg class="s-fili" id="s-fili" aria-hidden="true"></svg>
+    <div class="s-etichette" id="s-etichette"></div>
+    <p class="s-nota">Schema ricavato dai dati, non una foto del chip</p>
+  </div>
+  <div class="s-pannello" id="s-pannello" tabindex="-1" autofocus>
+    <div class="s-barra">
+      <button type="button" id="s-prima"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7"/></svg><span>Precedente</span></button>
+      <button type="button" id="s-dopo"><span>Successivo</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 5 7 7-7 7"/></svg></button>
+      <button type="button" id="s-chiudi" class="s-chiudi"><span>Chiudi</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div id="s-corpo"></div>
+  </div>
+</dialog>
+
+<script>
+'use strict';
+{
+/*{{testi.js}}*/
+
+/*{{pianta.js}}*/
+
+/*{{wafer.js}}*/
+
+/*{{app.js}}*/
+}
+</script>
+</body>
+</html>
