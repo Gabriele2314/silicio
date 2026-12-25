@@ -1,10 +1,12 @@
 # Silicio, atlante dei processori
 
+**Il sito: <https://gabriele2314.github.io/silicio/>**
+
 Un sito in italiano per cercare un processore e capire subito com'è: core, anno di uscita, architettura, tipo d'uso, punteggio e sistema operativo consigliato. Il database ha 6.011 modelli dal 1971 al 2026, dall'Intel 4004 ai chip di quest'anno: PC, server, smartphone, console e schede embedded.
 
-![La pagina iniziale: un wafer di silicio in cui ogni quadratino è un processore, con la ricerca e la scheda del modello scelto](schermata.jpg)
+[![La pagina iniziale: un wafer di silicio in cui ogni quadratino è un processore, con la ricerca e la scheda del modello scelto](schermata.jpg)](https://gabriele2314.github.io/silicio/)
 
-## Aprire il sito
+## Aprirlo sul proprio computer
 
 La pagina carica il database da un file a parte, e i browser non lo permettono se si apre `index.html` con un doppio clic. Serve un piccolo server locale. Con Python basta scaricare questa cartella, aprire un terminale al suo interno e scrivere:
 
@@ -52,4 +54,4 @@ I dati vengono da [cpu-spec-dataset](https://github.com/felixsteinke/cpu-spec-da
 
 Il progetto ha la stessa licenza del dataset da cui deriva, la [AGPL-3.0](LICENSE). I nomi dei prodotti sono marchi dei rispettivi proprietari.
 
-**Prima di renderlo pubblico:** i punteggi di potenza sono calcolati dai risultati di PassMark, che concede i suoi dati [con una licenza a pagamento](https://www.passmark.com/services/market-analysis.php) e non permette di copiarli in blocco. Conviene chiedere a loro.
+I punteggi sono indici calcolati da questo progetto a partire dai risultati di PassMark CPU Mark. Non sono risultati ufficiali, e il progetto non è collegato a PassMark né ai produttori citati.
