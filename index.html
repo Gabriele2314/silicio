@@ -1,0 +1,2857 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Silicio, atlante dei processori</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Cerca tra 6.011 processori: core, anno, architettura, tipo, potenza, efficienza e sistema operativo consigliato.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%2317120c'/%3E%3Cpath fill='%23ffc81f' d='M6 12h5v5H6zM13 5h5v5h-5zM13 12h5v5h-5zM13 19h5v5h-5zM20 12h5v5h-5z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap">
+<style>
+/* La stanza gialla: i chip si stampano sotto luce gialla, perché quella blu rovinerebbe la pellicola.
+   Giallo dominante, silicio quasi nero di appoggio, iridescenza solo dove c'è un wafer. */
+:root {
+  --giallo: #ffc81f; --giallo-chiaro: #ffde73; --giallo-scuro: #dba400;
+  --inchiostro: #17120c; --inchiostro-2: #4a3a0c;
+  --silicio: #110d17; --silicio-2: #1d1727; --silicio-3: #30283e;
+  --chiaro: #fbf6e6; --chiaro-2: #bdb3cb;
+  --carta: #fffdf5; --carta-2: #f5eed6; --testo: #17120c; --testo-2: #62583f; --riga: #17120c26;
+  --molla: cubic-bezier(.2, .8, .2, 1);
+  --lato: clamp(18px, 3.4vw, 56px);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --giallo: #f0b90f; --giallo-chiaro: #f8d35f; --giallo-scuro: #c99700;
+    --carta: #17130d; --carta-2: #272016; --testo: #f8f1de; --testo-2: #bfb293; --riga: #f8f1de2b;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --giallo: #f0b90f; --giallo-chiaro: #f8d35f; --giallo-scuro: #c99700;
+  --carta: #17130d; --carta-2: #272016; --testo: #f8f1de; --testo-2: #bfb293; --riga: #f8f1de2b;
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--giallo); transition: background-color .5s; scrollbar-gutter: stable; scroll-padding-top: 60px; -webkit-text-size-adjust: 100%; }
+html.bloccata { overflow: hidden; background: var(--silicio-2); }
+body { margin: 0; font: 400 17px/1.5 Archivo, "Helvetica Neue", Arial, sans-serif; color: var(--inchiostro); background: var(--giallo); font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p, ul, dl, dd { margin: 0; padding: 0; }
+ul { list-style: none; }
+h1, h2 { font-stretch: 116%; font-weight: 740; letter-spacing: -.022em; line-height: 1.04; text-wrap: balance; }
+h3 { font-size: 17px; font-weight: 700; line-height: 1.25; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: inherit; text-underline-offset: .18em; text-decoration-thickness: 1.5px; }
+svg { display: block; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: square; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--fuoco, var(--inchiostro)); outline-offset: 3px; border-radius: 3px; }
+.nascosto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.salta { position: fixed; left: 12px; top: -80px; z-index: 90; background: var(--inchiostro); color: var(--giallo); padding: 12px 18px; border-radius: 4px; }
+.salta:focus { top: 12px; }
+.dentro { max-width: 1240px; margin: 0 auto; }
+.mini { width: 44px; height: 44px; border-radius: 3px; flex: none; display: block; }
+
+/* ------------------------------------------------------------ testata */
+.testata { position: sticky; top: 0; z-index: 40; height: 60px; display: flex; align-items: center; gap: clamp(14px, 2.4vw, 34px); padding: 0 var(--lato); background: var(--giallo); }
+.marchio { display: flex; align-items: center; gap: 10px; min-height: 44px; margin-right: auto; font-size: 21px; font-stretch: 116%; font-weight: 760; letter-spacing: -.02em; text-decoration: none; }
+.marchio svg { width: 30px; height: 30px; fill: var(--inchiostro); stroke: none; }
+.marchio svg path { fill: var(--giallo); }
+.testata nav { display: flex; gap: clamp(12px, 2vw, 28px); }
+.testata nav a { display: flex; align-items: center; min-height: 44px; font-weight: 600; font-size: 16px; text-decoration: none; }
+.testata nav a:hover { text-decoration: underline; }
+.vai-cerca { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 0; border-radius: 4px; background: var(--inchiostro); color: var(--giallo); font-weight: 600; font-size: 16px; }
+.vai-cerca svg { width: 20px; height: 20px; }
+
+/* ------------------------------------------------------------ scena */
+.scena { position: relative; display: grid; grid-template-columns: minmax(380px, 488px) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; column-gap: clamp(36px, 5vw, 84px); min-height: calc(100svh - 60px); padding: 14px var(--lato) 26px; background: var(--giallo); }
+.palco { position: absolute; inset: 0; z-index: 0; overflow: hidden; }
+.palco.pieno { position: fixed; z-index: 50; pointer-events: none; }
+.palco.sfuma { animation: appare .3s both; }
+.palco.via { opacity: 0; transition: opacity .45s .25s; }
+#tela { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: crosshair; touch-action: pan-y; }
+.comandi { position: relative; z-index: 2; grid-row: 1 / 3; align-self: center; display: grid; gap: 14px; padding: 10px 0; }
+.finestra { grid-column: 2; min-height: 460px; pointer-events: none; }
+.viste { position: relative; z-index: 2; grid-column: 2; justify-self: center; display: grid; justify-items: center; gap: 10px; padding-top: 16px; }
+h1 { font-size: clamp(33px, 3.5vw, 51px); }
+.sotto { max-width: 46ch; font-size: 17px; color: var(--inchiostro-2); }
+
+.cerca { position: relative; display: flex; align-items: center; margin-top: 4px; background: var(--inchiostro); color: var(--chiaro); border-radius: 5px; --fuoco: var(--inchiostro); }
+.cerca > svg { position: absolute; left: 20px; width: 25px; height: 25px; color: var(--giallo); pointer-events: none; }
+.cerca input { flex: 1; min-width: 0; height: 64px; padding: 0 58px; border: 0; background: none; font-size: 21px; font-weight: 500; color: var(--chiaro); caret-color: var(--giallo); outline: none; }
+.cerca:focus-within { outline: 3px solid var(--inchiostro); outline-offset: 3px; }
+.cerca input::placeholder { color: #b7ab8d; opacity: 1; }
+.svuota { position: absolute; right: 8px; width: 46px; height: 46px; display: grid; place-items: center; border: 0; background: none; color: var(--chiaro); }
+.svuota svg { width: 20px; height: 20px; }
+.elenco { position: absolute; z-index: 30; left: 0; right: 0; top: calc(100% + 6px); max-height: min(64vh, 560px); overflow: auto; overscroll-behavior: contain; background: var(--inchiostro); color: var(--chiaro); border-radius: 5px; padding: 8px; animation: cala .22s var(--molla); --fuoco: var(--giallo); }
+.elenco-nota { padding: 6px 10px 8px; font-size: 15px; color: #c9bd9f; }
+.elenco li { display: grid; grid-template-columns: 40px 1fr auto; gap: 12px; align-items: center; min-height: 56px; padding: 7px 10px; border-radius: 4px; cursor: pointer; }
+.elenco li[aria-selected="true"] { background: var(--giallo); color: var(--inchiostro); }
+.elenco .mini { width: 40px; height: 40px; }
+.v-testo { display: grid; min-width: 0; }
+.v-nome { font-weight: 500; line-height: 1.25; overflow-wrap: anywhere; }
+.v-nome b { font-weight: 800; }
+.v-sotto { font-size: 14px; color: #c9bd9f; }
+li[aria-selected="true"] .v-sotto { color: var(--inchiostro-2); }
+.v-punti { font-size: 24px; font-weight: 700; font-stretch: 84%; }
+.elenco-tutti { width: 100%; min-height: 46px; margin-top: 4px; border: 0; border-radius: 4px; background: #332a18; color: var(--giallo); font-weight: 650; }
+
+.tipi { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+.tipi button { display: flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 11px; border: 1.5px solid var(--inchiostro); border-radius: 4px; background: var(--giallo); font-size: 15.5px; font-weight: 600; text-align: left; transition: background .2s, color .2s; }
+.tipi button:hover { background: var(--giallo-chiaro); }
+.tipi button[aria-pressed="true"] { background: var(--inchiostro); color: var(--giallo); }
+.tipi button.spento > * { opacity: .5; }
+.tipi small { margin-left: auto; font-size: 14px; font-weight: 500; }
+.tipi i { width: 0; height: 11px; border-radius: 2px; margin-right: -7px; transition: width .4s var(--molla), margin .4s var(--molla); flex: none; }
+.scena[data-vista="tempo"] .tipi i, .scena[data-vista="efficienza"] .tipi i { width: 11px; margin-right: 0; }
+.tipi button[aria-pressed="true"] i { outline: 1.5px solid var(--giallo); }
+
+/* ---- scheda breve */
+.breve { display: grid; gap: 13px; padding: 17px 18px 18px; border-radius: 5px; background: var(--giallo-chiaro); min-height: 316px; align-content: start; }
+.b-capo { display: flex; gap: 14px; align-items: center; min-height: 56px; }
+.b-capo .mini { width: 56px; height: 56px; }
+.b-capo h2 { font-size: 23px; font-stretch: 104%; font-weight: 720; letter-spacing: -.012em; line-height: 1.12; overflow-wrap: anywhere; }
+.b-capo p { font-size: 15.5px; color: var(--inchiostro-2); }
+.b-punti { display: grid; grid-template-columns: 1.25fr 1fr 1fr; align-items: end; border-top: 1.5px solid var(--inchiostro); padding-top: 9px; }
+dt { font-size: 14.5px; line-height: 1.3; color: var(--inchiostro-2); }
+.b-punti dd { font-size: 32px; font-weight: 720; font-stretch: 84%; line-height: 1; letter-spacing: -.01em; padding-top: 3px; }
+.b-punti .b-primo dd { font-size: 54px; line-height: .92; }
+.b-fatti { display: grid; grid-template-columns: 1fr 1.35fr; gap: 9px 16px; }
+.b-fatti dd { font-weight: 640; line-height: 1.3; overflow-wrap: anywhere; }
+.b-largo { grid-column: 1 / -1; }
+.tasto { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border: 0; border-radius: 4px; background: var(--inchiostro); color: var(--giallo); font-weight: 700; font-size: 17px; text-decoration: none; transition: background .2s; }
+.tasto:hover { background: #3a2f1c; }
+
+/* ---- viste, lente, assi */
+.viste-tasti { display: flex; padding: 4px; border-radius: 6px; background: var(--inchiostro); --fuoco: var(--giallo-chiaro); }
+.viste-tasti button { min-height: 44px; padding: 0 18px; border: 0; border-radius: 4px; background: none; color: var(--chiaro); font-weight: 600; font-size: 16px; transition: background .25s, color .25s; }
+.viste-tasti button[aria-pressed="true"] { background: var(--giallo); color: var(--inchiostro); }
+.viste-tasti button:focus-visible { outline-offset: -4px; }
+.didascalia { min-height: 1.5em; font-size: 15.5px; text-align: center; text-wrap: balance; color: var(--inchiostro-2); }
+.lente { position: absolute; left: 0; top: 0; border-radius: 50%; border: 3px solid #ffe79a; outline: 2px solid var(--inchiostro); pointer-events: none; opacity: 0; }
+.lente i { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 32% 24%, #ffffff40 0 9%, transparent 24%); }
+.lente-nome { position: absolute; left: 0; top: 0; padding: 3px 10px 4px; border-radius: 3px; background: var(--inchiostro); color: #ffe79a; font-size: 15px; font-weight: 620; white-space: nowrap; pointer-events: none; opacity: 0; }
+.filo { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; opacity: 0; }
+.filo path { stroke-linejoin: round; stroke-linecap: butt; }
+.filo-fuori { stroke: var(--inchiostro); stroke-width: 5; }
+.filo-dentro { stroke: #ffe79a; stroke-width: 1.6; }
+.pieno .lente, .pieno .lente-nome, .pieno .filo { display: none; }
+.assi { position: absolute; inset: 0; pointer-events: none; transition: opacity .35s; }
+.in-volo .assi { opacity: 0 !important; transition-duration: .12s; }
+.assi span { position: absolute; font-size: 14px; line-height: 1.2; white-space: nowrap; }
+.griglia { position: absolute; background: var(--inchiostro); opacity: .13; }
+.anno { left: 0; top: 0; padding: 2px 6px; border-radius: 3px; background: #17120ce0; color: #ffe79a; font-weight: 620; transition: opacity .25s; }
+.anno.coperto, .noto.coperto { opacity: 0; }
+.asse-x { transform: translateX(-50%); font-weight: 600; }
+.asse-y { transform: translate(-100%, -50%); font-weight: 600; }
+.asse-nome, .asse-nota { font-weight: 700; font-size: 15px !important; }
+.asse-nome.a-destra { transform: translateX(-100%); }
+.asse-nota { font-weight: 600; background: var(--giallo); padding: 1px 6px; border-radius: 3px; }
+.iso { position: absolute; inset: 0; width: 100%; height: 100%; }
+.iso path { stroke: var(--inchiostro); stroke-width: 1.6; stroke-dasharray: 6 5; stroke-linecap: butt; }
+.gruppo { transform: translateX(-50%); display: grid; justify-items: center; font-size: 15px !important; font-weight: 500; }
+.gruppo b { font-weight: 700; }
+.noto { transform: translate(12px, -50%); padding: 1px 6px; border-radius: 3px; background: var(--inchiostro); color: #ffe79a; font-weight: 620; transition: opacity .25s; }
+.noto.a-sinistra { transform: translate(calc(-100% - 12px), -50%); }
+.noto i { position: absolute; left: -16px; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; background: var(--inchiostro); box-shadow: 0 0 0 2px var(--giallo); }
+.noto.a-sinistra i { left: auto; right: -16px; }
+
+/* ------------------------------------------------------------ campi a tutta larghezza */
+.campo { padding: clamp(56px, 7vw, 100px) var(--lato); }
+.campo h2 { font-size: clamp(31px, 3.4vw, 48px); }
+.carta { background: var(--carta); color: var(--testo); --fuoco: var(--testo); }
+.silicio { background: var(--silicio); color: var(--chiaro); --fuoco: var(--giallo); }
+.giallo { background: var(--giallo); }
+
+/* ---- classifica */
+.capo { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 22px 40px; }
+.peso { display: grid; gap: 4px; width: min(420px, 100%); }
+.peso label { font-weight: 640; }
+.peso output { font-size: 15.5px; color: var(--testo-2); }
+input[type="range"] { appearance: none; width: 100%; height: 44px; margin: -6px 0; background: none; cursor: grab; }
+input[type="range"]::-webkit-slider-runnable-track { height: 10px; border-radius: 2px; background: linear-gradient(to right, var(--testo) calc(var(--v, .7) * 100%), var(--riga) 0); }
+input[type="range"]::-moz-range-track { height: 10px; border-radius: 2px; background: linear-gradient(to right, var(--testo) calc(var(--v, .7) * 100%), var(--riga) 0); }
+input[type="range"]::-webkit-slider-thumb { appearance: none; width: 28px; height: 28px; margin-top: -9px; border: 3px solid var(--testo); border-radius: 4px; background: var(--giallo); }
+input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border: 3px solid var(--testo); border-radius: 4px; background: var(--giallo); }
+.filtri { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 28px; }
+.filtri label { display: grid; gap: 5px; font-size: 15px; font-weight: 600; min-width: 0; }
+.filtri select { width: 100%; height: 48px; padding: 0 38px 0 13px; border: 1.5px solid var(--testo); border-radius: 4px; background: var(--carta) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a7a52' stroke-width='2.6'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right 10px center / 20px no-repeat; appearance: none; font-size: 16px; text-overflow: ellipsis; }
+.stato-elenco { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; min-height: 44px; margin: 18px 0 6px; }
+.stato-elenco p { color: var(--testo-2); }
+.legame { min-height: 32px; padding: 0 2px; border: 0; background: none; color: var(--testo); font-weight: 640; text-decoration: underline; text-underline-offset: .2em; }
+.attivi { display: flex; flex-wrap: wrap; gap: 8px; }
+.attivi button { min-height: 38px; display: inline-flex; align-items: center; gap: 9px; padding: 0 12px; border: 0; border-radius: 4px; background: var(--giallo); color: var(--inchiostro); font-weight: 640; font-size: 15.5px; }
+.attivi span { font-size: 21px; line-height: 1; }
+.tavola { width: 100%; border-collapse: collapse; }
+.tavola thead th { padding: 10px 8px; font-size: 14.5px; font-weight: 600; text-align: left; color: var(--testo-2); border-bottom: 1.5px solid var(--testo); }
+.tavola tbody tr { position: relative; border-bottom: 1px solid var(--riga); }
+.tavola tbody tr:hover { background: var(--carta-2); }
+.tavola td, .tavola tbody th { padding: 9px 8px; text-align: left; font-weight: 400; vertical-align: middle; }
+.tavola .t-num { width: 58px; color: var(--testo-2); font-size: 15.5px; }
+.tavola .t-mini { width: 60px; }
+.tavola .t-mini .mini { transition: transform .35s var(--molla); }
+.tavola tr:hover .mini { transform: scale(1.24); }
+.t-nome a { font-weight: 660; text-decoration: none; overflow-wrap: anywhere; }
+.t-nome a::after { content: ""; position: absolute; inset: 0; }
+.t-nome > span { display: block; font-size: 14.5px; color: var(--testo-2); line-height: 1.35; }
+.t-nome > .solo-stretto { display: none; }
+.t-core { width: 104px; }
+.t-core b { font-weight: 660; }
+.t-core span { display: block; font-size: 14px; color: var(--testo-2); line-height: 1.2; }
+.t-anno { width: 86px; }
+.t-barra { width: 162px; }
+.barra { display: grid; grid-template-columns: 1fr 44px; gap: 10px; align-items: center; position: relative; }
+.barra i { height: 9px; border-radius: 1px; background: linear-gradient(var(--testo) 0 0) left / calc(var(--v) * 100%) 100% no-repeat, var(--riga); }
+.barra b { font-weight: 560; text-align: right; }
+.tavola .t-punti { width: 104px; font-size: 27px; font-weight: 730; font-stretch: 84%; text-align: right; }
+.tavola thead .t-punti { font-size: 14.5px; font-weight: 600; font-stretch: 100%; }
+.vuoto td { padding: 40px 8px !important; }
+.pagine { display: flex; align-items: center; justify-content: center; gap: 20px; margin-top: 30px; }
+.pagine button { min-height: 48px; padding: 0 22px; border: 0; border-radius: 4px; background: var(--testo); color: var(--carta); font-weight: 650; }
+.pagine button:disabled { opacity: .28; cursor: default; }
+
+/* ---- confronto */
+.verdetto { margin-top: 14px; max-width: 34em; font-size: clamp(19px, 1.7vw, 23px); line-height: 1.35; color: var(--chiaro); min-height: 2.7em; text-wrap: pretty; }
+.sfida { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr) minmax(0, 1fr); gap: 32px clamp(22px, 3.4vw, 54px); margin-top: 26px; align-items: start; }
+.cf { display: grid; gap: 18px; min-width: 0; }
+.cf-campo { position: relative; }
+.cf-campo label { display: block; margin-bottom: 6px; font-size: 15px; color: var(--chiaro-2); }
+.cf-campo input { width: 100%; height: 54px; padding: 0 14px; border: 0; border-radius: 4px; background: var(--giallo); color: var(--inchiostro); font-size: 17px; font-weight: 680; text-overflow: ellipsis; }
+.cf-campo .elenco { background: var(--chiaro); color: var(--inchiostro); --fuoco: var(--inchiostro); min-width: min(360px, 82vw); }
+.cf-campo .elenco .v-sotto { color: #62583f; }
+.cf-b .elenco { left: auto; width: 100%; }
+.ritratto { width: 100%; height: auto; aspect-ratio: 1; border-radius: 5px; }
+.cf-barra { display: grid; grid-template-columns: 62px 1fr 104px 1fr 62px; align-items: center; min-height: 58px; }
+.cf-barra b { font-size: 30px; font-stretch: 84%; font-weight: 560; color: var(--chiaro-2); }
+.cf-barra b.vince { font-weight: 760; color: var(--giallo); }
+.cf-barra b:last-child { text-align: right; }
+.cf-nome { text-align: center; font-weight: 620; font-size: 16px; }
+.cf-tratto { height: 12px; background: var(--silicio-3); position: relative; border-radius: 1px; overflow: hidden; }
+.cf-tratto i { position: absolute; inset: 0; background: var(--giallo); transform: scaleX(var(--v, 0)); transition: transform .8s var(--molla); }
+.cf-sx i { transform-origin: right; } .cf-dx i { transform-origin: left; }
+.cf-righe { margin-top: 16px; }
+.cf-righe > div { display: grid; grid-template-columns: 1fr 104px 1fr; gap: 0 10px; align-items: baseline; padding: 10px 0; border-top: 1px solid var(--silicio-3); }
+.cf-righe dt { text-align: center; color: var(--chiaro-2); }
+.cf-righe dd { font-weight: 580; line-height: 1.35; overflow-wrap: anywhere; }
+.cf-righe dd:last-child { text-align: right; }
+
+/* ---- metodo */
+.metodo-guida { margin-top: 14px; max-width: 40em; font-size: 18.5px; }
+.scala { position: relative; height: 236px; margin: 22px 10px 40px; }
+.scala-riga { position: absolute; left: 0; right: 0; top: 118px; height: 3px; background: var(--inchiostro); }
+.scala-riga i { position: absolute; left: calc(var(--x) * 100%); top: -7px; width: 3px; height: 17px; margin-left: -1.5px; background: var(--inchiostro); }
+.scala-riga span { position: absolute; left: 50%; top: 20px; transform: translateX(-50%); font-style: normal; font-weight: 600; font-size: 15px; }
+.scala li { position: absolute; left: calc(var(--x) * 100%); bottom: 128px; width: 118px; margin-left: -59px; text-align: center; }
+.scala li::before { content: ""; position: absolute; left: 50%; top: 100%; width: 13px; height: 13px; margin: 3px 0 0 -6.5px; border-radius: 3px; background: var(--giallo); border: 3px solid var(--inchiostro); }
+.scala li:first-child { margin-left: -8px; text-align: left; }
+.scala li:first-child::before { left: 7px; margin-left: -5px; }
+.scala li:last-child { margin-left: -104px; text-align: right; }
+.scala li:last-child::before { left: auto; right: 7px; margin-left: 0; }
+.scala li.sotto-riga { bottom: auto; top: 162px; }
+.scala li.sotto-riga::before { top: auto; bottom: 100%; margin: 0 0 30px -6.5px; }
+.scala a { display: grid; font-weight: 660; line-height: 1.2; font-size: 15.5px; text-decoration: none; padding: 4px 0; }
+.scala a:hover { text-decoration: underline; }
+.scala small { font-size: 14px; font-weight: 500; color: var(--inchiostro-2); }
+.metodo-voci { display: grid; grid-template-columns: repeat(6, 1fr); gap: 30px clamp(22px, 3vw, 44px); }
+.metodo-voci > div { grid-column: span 2; border-top: 1.5px solid var(--inchiostro); padding-top: 12px; }
+.metodo-voci > div:nth-child(n + 4) { grid-column: span 3; }
+.metodo-voci h3 { font-size: 21px; font-stretch: 106%; }
+.metodo-voci p { margin-top: 6px; }
+
+.piede { padding: 38px var(--lato) 44px; background: var(--inchiostro); color: #d9cfb6; font-size: 15.5px; --fuoco: var(--giallo); box-shadow: 0 2px 0 var(--inchiostro); }
+.piede p { max-width: 78em; }
+.piede p + p { margin-top: 10px; }
+.piede a { color: var(--giallo); }
+
+/* ------------------------------------------------------------ schermata del chip */
+.scheda { position: fixed; inset: 0; width: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: none; color: var(--chiaro); overflow: clip; --fuoco: var(--giallo); }
+.scheda[open] { display: grid; grid-template-columns: minmax(0, 1fr) minmax(500px, 45%); }
+.scheda::backdrop { background: none; }
+.s-chip { position: relative; min-width: 0; height: 100dvh; }
+.s-pannello { height: 100dvh; overflow: auto; overscroll-behavior: contain; background: var(--silicio-2); padding: 0 clamp(20px, 3vw, 46px) 48px; animation: entra .8s .42s var(--molla) both; }
+.esce .s-pannello { animation: escono .36s ease-in both; }
+.s-pannello:focus-visible { outline: none; border-radius: 0; }        /* riceve il focus all'apertura, per scorrere con le frecce */
+.s-barra { position: sticky; top: 0; z-index: 3; display: flex; gap: 6px; margin: 0 -10px; padding: 10px 0; background: var(--silicio-2); }
+.s-barra button { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 11px; border: 0; border-radius: 4px; background: none; font-weight: 600; font-size: 16px; }
+.s-barra button:hover { background: var(--silicio-3); }
+.s-barra svg { width: 19px; height: 19px; }
+.s-chiudi { margin-left: auto; }
+#s-nome { margin-top: 12px; font-size: clamp(29px, 2.9vw, 43px); outline: none; overflow-wrap: anywhere; }
+.s-sotto { margin-top: 8px; font-size: 18px; color: var(--chiaro-2); }
+.s-punti { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 30px; margin-top: 22px; }
+.m-totale { grid-column: 1 / -1; display: flex; align-items: center; gap: 20px; }
+.m-grande { font-size: clamp(92px, 9.4vw, 138px); font-weight: 760; font-stretch: 76%; line-height: .82; letter-spacing: -.03em; color: var(--giallo); }
+.m-totale h3 { font-size: 27px; font-stretch: 108%; }
+.m-totale p, .m-voce p { font-size: 15.5px; line-height: 1.4; color: var(--chiaro-2); }
+.m-capo { display: flex; align-items: baseline; justify-content: space-between; }
+.m-capo b { font-size: 31px; font-stretch: 84%; font-weight: 720; }
+.m-barra { display: block; height: 10px; margin: 5px 0 8px; border-radius: 1px; background: var(--silicio-3); overflow: hidden; }
+.m-barra i { display: block; height: 100%; background: var(--chiaro); transform-origin: left; transform: scaleX(var(--v)); animation: cresce 1.2s .95s var(--molla) backwards; }
+.s-sistema { margin-top: 28px; padding: 20px 22px 22px; border-radius: 5px; background: var(--giallo); color: var(--inchiostro); --fuoco: var(--inchiostro); }
+.s-sistema h3 { font-size: 16px; font-weight: 600; }
+.so-nome { margin: 3px 0 7px; font-size: clamp(25px, 2.4vw, 34px); font-weight: 750; font-stretch: 112%; line-height: 1.08; letter-spacing: -.018em; }
+.so-alt { margin-top: 10px; }
+.so-w11 { margin-top: 10px; padding-top: 10px; border-top: 1.5px solid #17120c55; font-size: 16px; }
+.s-fatti { display: grid; grid-template-columns: 1fr 1fr; gap: 0 30px; margin-top: 26px; }
+.s-fatti > div { padding: 11px 0 12px; border-top: 1px solid var(--silicio-3); }
+.s-fatti dt { color: var(--chiaro-2); }
+.s-fatti dd { font-size: 19px; font-weight: 620; line-height: 1.3; overflow-wrap: anywhere; }
+.s-fatti small { display: block; font-size: 15px; font-weight: 400; color: var(--chiaro-2); }
+.s-stima { margin-top: 18px; font-size: 15.5px; color: var(--chiaro-2); }
+.s-azioni { margin-top: 22px; }
+.scheda .tasto { background: var(--giallo); color: var(--inchiostro); }
+.scheda .tasto:hover { background: var(--giallo-chiaro); }
+.s-simili { margin-top: 30px; }
+.s-simili ul { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 20px; margin: 8px -8px 0; }
+.s-simili a { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px; border-radius: 4px; text-decoration: none; }
+.s-simili a:hover { background: var(--silicio-3); }
+.s-simili b { display: block; font-weight: 640; line-height: 1.2; font-size: 16px; }
+.s-simili small { font-size: 14px; color: var(--chiaro-2); }
+.s-fili { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.s-fili path { stroke: #ffe79a; stroke-width: 1.6; stroke-dasharray: 1; stroke-dashoffset: 1; animation: traccia .5s both var(--molla); }
+.subito * { animation: none !important; }
+.s-fili.subito path { stroke-dashoffset: 0; }
+.s-fili circle { fill: #ffe79a; stroke: var(--silicio); stroke-width: 2; animation: appare .25s both; }
+.s-etichette span { position: absolute; transform: translateY(-50%); font-size: 15.5px; font-weight: 620; line-height: 1.22; color: #ffe79a; text-shadow: 0 0 8px #110d17, 0 0 3px #110d17; animation: appare .4s both; }
+.s-etichette .a-sinistra { text-align: right; }
+.s-etichette.in-riga { position: absolute; left: 0; right: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 16px; padding: 0 12px; }
+.s-etichette.in-riga span { position: static; transform: none; animation-delay: 1.4s; }
+.s-nota { position: absolute; left: 0; right: 0; bottom: 18px; text-align: center; font-size: 14.5px; color: var(--chiaro-2); animation: appare .5s 1.6s both; }
+.esce .s-nota { display: none; }
+
+@keyframes appare { from { opacity: 0; } }
+@keyframes cala { from { opacity: 0; transform: translateY(-8px); } }
+@keyframes entra { from { transform: translateX(100%); } }
+@keyframes escono { to { transform: translateX(100%); } }
+@keyframes traccia { to { stroke-dashoffset: 0; } }
+@keyframes cresce { from { transform: scaleX(0); } }
+
+/* ------------------------------------------------------------ schermi stretti */
+@media (max-width: 1180px) and (min-width: 901px) {
+  .scena { grid-template-columns: minmax(340px, 400px) minmax(0, 1fr); column-gap: 32px; }
+  .tipi { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .viste-tasti button { padding: 0 13px; }
+}
+@media (max-width: 1080px) {
+  .sfida { grid-template-columns: 1fr 1fr; }
+  .cf-a { order: 1; } .cf-b { order: 2; } .cf-tabella { order: 3; grid-column: 1 / -1; }
+  .ritratto { max-width: 300px; }
+  .cf-b { justify-items: end; } .cf-b .cf-campo { width: 100%; }
+  .metodo-voci > div, .metodo-voci > div:nth-child(n + 4) { grid-column: span 3; }
+  .metodo-voci > div:last-child { grid-column: 1 / -1; }
+}
+@media (max-width: 900px) {
+  .scena { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: 13px; min-height: 0; padding-bottom: 30px; }
+  .comandi { display: contents; }
+  .comandi > *:not(.nascosto) { position: relative; z-index: 2; }
+  .cerca { z-index: 6; }
+  h1, .sotto, .cerca, .tipi, .nascosto { order: 1; }
+  .finestra { order: 2; grid-column: 1; min-height: 0; aspect-ratio: 1; width: 100%; max-width: 620px; justify-self: center; margin-top: 6px; }
+  .viste { order: 3; grid-column: 1; width: 100%; padding-top: 4px; }
+  .breve { order: 4; margin-top: 26px; min-height: 0; }
+  .sotto { max-width: 60ch; }
+  .t-barra:nth-of-type(7) { display: none; }
+  .scheda[open] { display: block; overflow: auto; overscroll-behavior: contain; }
+  .s-chip { height: 48dvh; }
+  .s-pannello { height: auto; min-height: 60dvh; overflow: visible; animation-name: sale; }
+  .esce .s-pannello { animation-name: scende; }
+  .s-nota { position: static; padding: 8px 12px 0; bottom: auto; }
+  .s-chip { display: flex; flex-direction: column; justify-content: flex-start; }
+}
+@keyframes sale { from { transform: translateY(60%); opacity: 0; } }
+@keyframes scende { to { transform: translateY(60%); opacity: 0; } }
+@media (max-width: 760px) {
+  .filtri { grid-template-columns: 1fr 1fr; }
+  .tavola, .tavola tbody { display: block; }
+  .tavola thead { display: none; }
+  .tavola tbody { border-top: 1.5px solid var(--testo); }
+  .tavola tbody tr { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 0 12px; align-items: center; padding: 12px 0; }
+  .tavola tbody td, .tavola tbody th { padding: 0; }
+  .tavola .t-num, .tavola .t-core, .tavola .t-anno, .tavola .t-barra { display: none; }
+  .tavola .t-mini { width: auto; grid-row: 1; grid-column: 1; }
+  .tavola .t-nome { grid-row: 1; grid-column: 2; }
+  .t-nome > .solo-stretto { display: block; color: var(--testo); }
+  .tavola .t-punti { width: auto; grid-row: 1; grid-column: 3; }
+  .vuoto td { grid-column: 1 / -1; }
+  .scala { height: auto; margin: 22px 0 36px; }
+  .scala-riga { display: none; }
+  .scala li, .scala li.sotto-riga, .scala li:first-child, .scala li:last-child { position: relative; left: 0; top: 0; bottom: auto; width: auto; margin: 0; padding: 0 0 12px; text-align: left; }
+  .scala li::before, .scala li.sotto-riga::before, .scala li:first-child::before, .scala li:last-child::before { position: static; display: block; width: calc(var(--x) * 100%); min-width: 6px; height: 12px; margin: 0; border: 0; border-radius: 1px; background: var(--inchiostro); }
+  .scala a { display: flex; justify-content: space-between; gap: 10px; min-height: 34px; align-items: end; }
+  .metodo-voci { grid-template-columns: 1fr; gap: 22px; }
+  .metodo-voci > div, .metodo-voci > div:nth-child(n + 4) { grid-column: 1; }
+  .cf-barra { grid-template-columns: 46px 1fr 84px 1fr 46px; }
+  .cf-barra b { font-size: 25px; }
+  .cf-nome { font-size: 15px; }
+  .cf-righe > div { grid-template-columns: 1fr 92px 1fr; }
+  .cf-righe dt { font-size: 14px; }
+  .cf-righe dd { font-size: 15.5px; }
+}
+@media (max-width: 620px) {
+  .testata { gap: 14px; }
+  .testata nav { gap: 13px; }
+  .testata nav a { font-size: 15px; }
+  .vai-cerca span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .vai-cerca { width: 44px; padding: 0; justify-content: center; }
+  .marchio { font-size: 0; gap: 0; }
+  .cerca input { height: 58px; font-size: 18px; padding: 0 50px; }
+  .cerca > svg { left: 15px; width: 23px; }
+  .tipi { gap: 5px; }
+  .tipi button { padding: 0 7px; font-size: 14px; gap: 5px; letter-spacing: -.005em; }
+  .tipi i { height: 9px; margin-right: -5px; }
+  .scena[data-vista="tempo"] .tipi i, .scena[data-vista="efficienza"] .tipi i { width: 9px; }
+  .gruppo { font-size: 13px !important; }
+  .tipi small { display: none; }
+  .finestra { margin-top: 14px; }
+  .viste-tasti { width: 100%; }
+  .viste-tasti button { flex: 1 1 auto; padding: 0 6px; font-size: 15px; }
+  .s-punti, .s-simili ul { grid-template-columns: 1fr; }
+  .s-fatti { gap: 0 18px; }
+  .s-fatti dd { font-size: 17px; }
+  .m-totale { gap: 16px; }
+  .s-barra span { font-size: 15px; }
+  .sfida { gap: 24px 14px; }
+  .cf-campo input { font-size: 16px; padding: 0 10px; }
+  .cf-b .elenco { right: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+</style>
+</head>
+<body>
+<a class="salta" href="#classifica">Vai alla classifica</a>
+
+<header class="testata">
+  <a class="marchio" href="#inizio" aria-label="Silicio, torna all’inizio">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15"/><path d="M6 12h5v5H6zM13 5h5v5h-5zM13 12h5v5h-5zM13 19h5v5h-5zM20 12h5v5h-5z"/></svg>
+    Silicio
+  </a>
+  <nav aria-label="Sezioni">
+    <a href="#classifica">Classifica</a>
+    <a href="#confronto">Confronto</a>
+    <a href="#metodo">Metodo</a>
+  </nav>
+  <button class="vai-cerca" id="vai-cerca" type="button">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
+    <span>Cerca</span>
+  </button>
+</header>
+
+<main>
+  <section class="scena" id="inizio" aria-labelledby="titolo">
+    <div class="palco" id="palco">
+      <div class="assi" id="assi" aria-hidden="true"></div>
+      <canvas id="tela" role="img" aria-label="Wafer di silicio con un die per ogni processore, dal 1971 al centro al 2026 sul bordo. Gli stessi dati sono nella classifica qui sotto."></canvas>
+      <div class="assi" id="assi-sopra" aria-hidden="true"></div>
+      <svg class="filo" id="filo" aria-hidden="true"><path class="filo-fuori"/><path class="filo-dentro"/></svg>
+      <div class="lente" id="lente" aria-hidden="true"><i></i></div>
+      <p class="lente-nome" id="lente-nome" aria-hidden="true"></p>
+    </div>
+
+    <div class="comandi">
+      <h1 id="titolo"><span id="totale">6.011</span> processori su un solo wafer</h1>
+      <p class="sotto">Ogni quadratino è un processore. Cercane uno: trovi core, anno, architettura, uso, punteggio e sistema operativo consigliato.</p>
+
+      <div class="cerca" role="search">
+        <label class="nascosto" for="cerca">Cerca un processore o un dispositivo</label>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
+        <input id="cerca" type="text" inputmode="search" enterkeyhint="search" placeholder="i7-2600, M4 Max, PS5…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="cerca-elenco" aria-autocomplete="list">
+        <button type="button" class="svuota" id="svuota" aria-label="Svuota la ricerca" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+        <div class="elenco" id="cerca-tenda" hidden>
+          <p class="elenco-nota" id="cerca-nota"></p>
+          <ul id="cerca-elenco" role="listbox" aria-label="Risultati"></ul>
+          <button type="button" class="elenco-tutti" id="cerca-tutti" hidden></button>
+        </div>
+      </div>
+      <p class="nascosto" role="status" id="annuncio"></p>
+
+      <div class="tipi" id="tipi" role="group" aria-label="Mostra solo un tipo di processore"></div>
+
+      <article class="breve" id="breve" aria-label="Processore sotto la lente"></article>
+    </div>
+
+    <div class="finestra" id="finestra" aria-hidden="true"></div>
+
+    <div class="viste">
+      <div class="viste-tasti" id="viste" role="group" aria-label="Disposizione dei processori">
+        <button type="button" data-vista="wafer" aria-pressed="true">Wafer</button>
+        <button type="button" data-vista="tempo" aria-pressed="false">Nel tempo</button>
+        <button type="button" data-vista="efficienza" aria-pressed="false">Efficienza</button>
+        <button type="button" data-vista="tipi" aria-pressed="false">Per tipo</button>
+      </div>
+      <p class="didascalia" id="didascalia">Carico i processori…</p>
+    </div>
+  </section>
+
+  <section class="campo carta" id="classifica" aria-labelledby="t-classifica">
+    <div class="dentro">
+      <div class="capo">
+        <h2 id="t-classifica">Classifica</h2>
+        <div class="peso">
+          <label for="peso">Quanto conta la potenza nel punteggio</label>
+          <input type="range" id="peso" min="0" max="100" step="5" value="70">
+          <output id="peso-testo" for="peso">70% potenza, 30% efficienza</output>
+        </div>
+      </div>
+      <div class="filtri">
+        <label>Tipo<select id="f-tipo"></select></label>
+        <label>Marca<select id="f-marca"></select></label>
+        <label>Sistema consigliato<select id="f-sistema"></select></label>
+        <label>Ordina per<select id="f-ordine">
+          <option value="S">Punteggio</option>
+          <option value="P">Potenza</option>
+          <option value="E">Efficienza</option>
+          <option value="s">Velocità di un solo core</option>
+          <option value="y">Più recenti</option>
+          <option value="v">Più vecchi</option>
+          <option value="c">Numero di core</option>
+          <option value="n">Nome</option>
+        </select></label>
+      </div>
+      <div class="stato-elenco">
+        <p id="conteggio"></p>
+        <div id="attivi" class="attivi"></div>
+      </div>
+      <table class="tavola" id="tavola">
+        <thead><tr><th scope="col" class="t-num">N.</th><th scope="col" class="t-nome" colspan="2">Processore</th><th scope="col" class="t-core">Core</th><th scope="col" class="t-anno">Anno</th><th scope="col" class="t-barra">Potenza</th><th scope="col" class="t-barra">Efficienza</th><th scope="col" class="t-punti">Punteggio</th></tr></thead>
+        <tbody id="righe"></tbody>
+      </table>
+      <nav class="pagine" id="pagine" aria-label="Pagine della classifica"></nav>
+    </div>
+  </section>
+
+  <section class="campo silicio" id="confronto" aria-labelledby="t-confronto">
+    <div class="dentro">
+      <h2 id="t-confronto">Confronto</h2>
+      <p class="verdetto" id="verdetto"></p>
+      <div class="sfida" id="sfida"></div>
+    </div>
+  </section>
+
+  <section class="campo giallo" id="metodo" aria-labelledby="t-metodo">
+    <div class="dentro">
+      <h2 id="t-metodo">Come nasce il punteggio</h2>
+      <p class="metodo-guida">La potenza va da 0 a 100 e ogni 10 punti raddoppia. Ecco dove cadono alcuni processori noti.</p>
+      <div class="scala" id="scala"></div>
+      <div class="metodo-voci">
+        <div><h3>Potenza</h3><p>Parte dai risultati medi di PassMark CPU Mark, che usa tutti i core insieme. Il 100 è il più veloce misurato, l’AMD Ryzen Threadripper PRO 9995WX.</p></div>
+        <div><h3>Efficienza</h3><p>È la potenza divisa per i watt dichiarati dal produttore, sulla stessa scala: 10 punti in più significano il doppio del lavoro con la stessa energia.</p></div>
+        <div><h3>Punteggio</h3><p>Pesa la potenza al 70% e l’efficienza al 30%. Puoi cambiare il peso nella classifica: si aggiorna tutto il sito.</p></div>
+        <div><h3>Sistema consigliato</h3><p>Dipende dall’architettura, dagli elenchi Microsoft dei processori supportati da Windows 11, dall’uso e da quanta potenza c’è davvero.</p></div>
+        <div><h3>Valori stimati</h3><p id="nota-stime"></p></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="piede">
+  <div class="dentro">
+    <p>I punteggi sono indici calcolati da questo sito, non risultati ufficiali. Fonti: <a href="https://github.com/felixsteinke/cpu-spec-dataset" rel="noopener">cpu-spec-dataset</a> (licenza AGPL-3.0), che raccoglie dati di <a href="https://www.cpubenchmark.net/" rel="noopener">PassMark</a>, <a href="https://www.intel.com/content/www/us/en/ark.html" rel="noopener">Intel ARK</a> e <a href="https://www.amd.com/en/products/specifications/processors.html" rel="noopener">AMD</a>; gli elenchi <a href="https://learn.microsoft.com/en-us/windows-hardware/design/minimum/windows-processor-requirements" rel="noopener">Microsoft</a> per Windows 11; schede compilate a mano per chip storici, Apple e ARM.</p>
+    <p>I nomi dei prodotti sono marchi dei rispettivi proprietari. Dati raccolti a dicembre 2026.</p>
+  </div>
+</footer>
+
+<dialog class="scheda" id="scheda" aria-labelledby="s-nome">
+  <div class="s-chip" id="s-chip">
+    <svg class="s-fili" id="s-fili" aria-hidden="true"></svg>
+    <div class="s-etichette" id="s-etichette"></div>
+    <p class="s-nota">Schema ricavato dai dati, non una foto del chip</p>
+  </div>
+  <div class="s-pannello" id="s-pannello" tabindex="-1" autofocus>
+    <div class="s-barra">
+      <button type="button" id="s-prima"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7"/></svg><span>Precedente</span></button>
+      <button type="button" id="s-dopo"><span>Successivo</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 5 7 7-7 7"/></svg></button>
+      <button type="button" id="s-chiudi" class="s-chiudi"><span>Chiudi</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div id="s-corpo"></div>
+  </div>
+</dialog>
+
+<script>
+'use strict';
+{
+// Tipi, formati e sistemi operativi: tutto ciò che nel database è un codice qui diventa testo.
+
+const TIPI = {
+  g: { nome: 'Gaming', parole: 'gaming gioco giochi' },
+  u: { nome: 'Ufficio e casa', corto: 'Ufficio', parole: 'ufficio casa office studio' },
+  s: { nome: 'Server', parole: 'server datacenter' },
+  w: { nome: 'Workstation', parole: 'workstation' },
+  t: { nome: 'Smartphone e tablet', corto: 'Smartphone', parole: 'smartphone telefono telefoni tablet cellulare' },
+  e: { nome: 'Embedded e IoT', corto: 'Embedded', parole: 'embedded iot industriale' },
+};
+const ORDINE_TIPI = ['g', 'u', 's', 'w', 't', 'e'];
+
+const FORMATI = {
+  d: { nome: 'desktop', parole: 'desktop fisso' },
+  p: { nome: 'portatile', parole: 'portatile laptop notebook' },
+  s: { nome: 'server', parole: 'server' },
+  m: { nome: 'telefono o tablet', parole: '' },
+  e: { nome: 'dispositivo dedicato', parole: '' },
+  c: { nome: 'console', parole: 'console' },
+  h: { nome: 'console portatile', parole: 'console portatile handheld' },
+};
+
+// nome = titolo mostrato, gruppo = voce del filtro, perche = motivo, alt = alternative
+const SISTEMI = {
+  // ---- PC di oggi
+  w11g: { nome: 'Windows 11', gruppo: 'Windows 11',
+    perche: 'Quasi tutti i giochi escono prima per Windows, e gli anti-cheat più severi funzionano solo lì. Questo processore lo regge senza fatica.',
+    alt: ['SteamOS o Bazzite, se usi soprattutto Steam con grafica AMD o Intel', 'CachyOS o Nobara, Linux pensati per il gioco'] },
+  w11u: { nome: 'Windows 11', gruppo: 'Windows 11',
+    perche: 'Rispetta i requisiti di Windows 11 e ha potenza a sufficienza per ufficio, web e video.',
+    alt: ['Linux Mint, leggero e familiare', 'Ubuntu 26.04 LTS'] },
+  w11w: { nome: 'Windows 11 Pro', gruppo: 'Windows 11',
+    perche: 'I programmi per CAD, montaggio e calcolo sono quasi sempre certificati su Windows. La versione Pro gestisce più memoria e l’accesso remoto.',
+    alt: ['Ubuntu 26.04 LTS, per sviluppo e intelligenza artificiale', 'Fedora Workstation'] },
+  ubuntuw: { nome: 'Ubuntu 26.04 LTS', gruppo: 'Ubuntu',
+    perche: 'Windows 11 non supporta questo processore, ma core e memoria bastano ancora per lavorare sul serio. Ubuntu LTS riceve cinque anni di aggiornamenti.',
+    alt: ['Linux Mint, se arrivi da Windows', 'Debian 13'] },
+  mintleggero: { nome: 'Linux Mint Xfce', gruppo: 'Linux Mint',
+    perche: 'Windows 11 è supportato, ma su un processore così piccolo risulta lento. Mint Xfce lascia più risorse ai programmi.',
+    alt: ['Windows 11, se ti servono programmi Windows', 'Lubuntu'] },
+  mint: { nome: 'Linux Mint', gruppo: 'Linux Mint',
+    perche: 'Windows 11 non supporta questo processore. Linux Mint invece gira bene, resta aggiornato e si usa come un Windows classico.',
+    alt: ['Windows 10 con gli aggiornamenti estesi (ESU), fino a ottobre 2027', 'Fedora Workstation'] },
+  mintg: { nome: 'Linux Mint', gruppo: 'Linux Mint',
+    perche: 'Windows 11 non supporta questo processore. Con Steam e Proton, Linux Mint fa girare gran parte dei giochi Windows e resta aggiornato.',
+    alt: ['Bazzite, se la scheda grafica è recente', 'Windows 10 con gli aggiornamenti estesi (ESU), fino a ottobre 2027'] },
+  mintxfce: { nome: 'Linux Mint Xfce', gruppo: 'Linux Mint',
+    perche: 'La versione Xfce di Mint usa poca memoria: su un processore di questa età separa un PC lento da uno ancora usabile.',
+    alt: ['Lubuntu', 'MX Linux'] },
+  antix64: { nome: 'antiX', gruppo: 'antiX',
+    perche: 'Occupa pochissima memoria e non chiede istruzioni moderne: è tra i pochi sistemi aggiornati che restano reattivi su un processore così.',
+    alt: ['Q4OS', 'MX Linux'] },
+  antix32: { nome: 'antiX a 32 bit', gruppo: 'antiX',
+    perche: 'È un processore a 32 bit e quasi tutti i sistemi attuali non partono più. antiX pubblica ancora una versione a 32 bit aggiornata.',
+    alt: ['Windows XP scollegato da internet, per giochi e programmi dell’epoca', 'Debian 12 a 32 bit'] },
+  linux64: { nome: 'Linux Mint Xfce', gruppo: 'Linux Mint',
+    perche: 'È un x86 a 64 bit poco diffuso, con driver Windows ormai fermi. Un Linux leggero riconosce quasi tutto da solo.',
+    alt: ['antiX', 'Debian 13'] },
+  x86vecchio: { nome: 'Windows XP senza internet', gruppo: 'Sistemi storici',
+    perche: 'È un x86 a 32 bit nato per PC silenziosi e terminali: il sistema dell’epoca è quello che lo sfrutta meglio. Tienilo scollegato dalla rete.',
+    alt: ['antiX a 32 bit, sui modelli C7 ed Eden', 'FreeDOS'] },
+
+  // ---- Server, workstation e dispositivi dedicati
+  ubuntus: { nome: 'Ubuntu Server 26.04 LTS', gruppo: 'Ubuntu Server',
+    perche: 'Su un server conta la stabilità: anni di aggiornamenti, driver recenti e quasi ogni software già pronto.',
+    alt: ['Proxmox VE 9, per macchine virtuali', 'Windows Server 2025, in reti Microsoft'] },
+  debians: { nome: 'Debian 13', gruppo: 'Debian',
+    perche: 'Per un server con qualche anno sulle spalle: Debian è essenziale, consuma poco e continua a supportare l’hardware meno recente.',
+    alt: ['Proxmox VE 9, per macchine virtuali', 'Ubuntu Server 26.04 LTS'] },
+  debiane: { nome: 'Debian 13', gruppo: 'Debian',
+    perche: 'In un dispositivo dedicato serve un sistema che non cambi da solo: Debian si riduce all’essenziale e riceve correzioni per anni.',
+    alt: ['Windows IoT Enterprise LTSC, per casse e chioschi', 'Ubuntu Core'] },
+  srvarm: { nome: 'Ubuntu Server 26.04 LTS per ARM', gruppo: 'Ubuntu Server',
+    perche: 'È tra i sistemi più curati per i server ARM: kernel ottimizzato e quasi tutti i pacchetti già compilati.',
+    alt: ['Debian 13', 'Red Hat Enterprise Linux 10'] },
+  srvcina: { nome: 'openEuler', gruppo: 'Linux cinesi',
+    perche: 'È la distribuzione per server più curata per i processori cinesi, con driver e ottimizzazioni dedicate.',
+    alt: ['Debian 13', 'Anolis OS'] },
+  cina: { nome: 'openKylin', gruppo: 'Linux cinesi',
+    perche: 'È un Linux pensato anche per i processori cinesi, con i loro driver già inclusi.',
+    alt: ['deepin', 'Debian 13'] },
+  loong: { nome: 'Loongnix', gruppo: 'Linux cinesi',
+    perche: 'È il Linux del produttore, basato su Debian: per i Loongson è quello con più driver e programmi pronti.',
+    alt: ['openEuler', 'deepin'] },
+  debianarm: { nome: 'Debian 13', gruppo: 'Debian',
+    perche: 'È un ARM a 64 bit standard e Debian lo gestisce senza modifiche particolari.',
+    alt: ['ALT Linux'] },
+  elbrus: { nome: 'Elbrus Linux', gruppo: 'Altri Linux',
+    perche: 'L’architettura è unica: funzionano bene solo i sistemi compilati apposta dal produttore.',
+    alt: ['ALT Linux per Elbrus'] },
+  raiseos: { nome: 'RaiseOS', gruppo: 'Altri Linux',
+    perche: 'È il Linux del supercomputer Sunway TaihuLight, l’unica macchina nota con questo chip.',
+    alt: [] },
+  riscv: { nome: 'Debian 13', gruppo: 'Debian',
+    perche: 'È la prima Debian con supporto ufficiale per RISC-V. Ubuntu 26.04 LTS invece richiede il profilo RVA23, che questo chip non ha.',
+    alt: ['Ubuntu 24.04 LTS', 'L’immagine Linux del produttore della scheda'] },
+  rpi: { nome: 'Raspberry Pi OS', gruppo: 'Raspberry Pi OS',
+    perche: 'È il sistema ufficiale, basato su Debian 13 e ottimizzato per questa scheda.',
+    alt: ['Ubuntu, su Raspberry Pi 4 e 5', 'LibreELEC, per farne un media center'] },
+  rpi32: { nome: 'Raspberry Pi OS a 32 bit', gruppo: 'Raspberry Pi OS',
+    perche: 'La versione a 32 bit continua a supportare i primi Raspberry Pi e usa meno memoria.',
+    alt: ['DietPi'] },
+  armbian: { nome: 'Armbian', gruppo: 'Armbian',
+    perche: 'È un chip per schede e box: Armbian offre Debian o Ubuntu già adattati, con i driver giusti.',
+    alt: ['DietPi', 'L’immagine del produttore della scheda'] },
+  embarm: { nome: 'Linux embedded (Yocto o Buildroot)', gruppo: 'Altri Linux',
+    perche: 'Per un chip così si compila un sistema su misura, con dentro solo ciò che serve.',
+    alt: ['Armbian, sulle schede supportate'] },
+  jetson: { nome: 'NVIDIA JetPack', gruppo: 'Altri Linux',
+    perche: 'Sui moduli Jetson è l’Ubuntu di NVIDIA con CUDA e i driver grafici: senza, buona parte del chip resta inutilizzata.',
+    alt: ['Android TV, su NVIDIA Shield'] },
+  mcu: { nome: 'Nessun sistema operativo', gruppo: 'Nessun sistema',
+    perche: 'È un microcontrollore: esegue direttamente il tuo programma, scritto con Arduino o con gli strumenti del produttore.',
+    alt: ['FreeRTOS o Zephyr, se servono più attività in parallelo'] },
+
+  // ---- Console e portatili da gioco
+  steamos: { nome: 'SteamOS', gruppo: 'SteamOS',
+    perche: 'È nato per macchine come questa: interfaccia da pad, sospensione immediata e Proton per i giochi Windows.',
+    alt: ['Windows 11, per Game Pass e gli anti-cheat più severi', 'Bazzite'] },
+  console: { nome: 'Il sistema della console', gruppo: 'Sistema del produttore',
+    perche: 'Il firmware originale è l’unico che usa tutto l’hardware, e l’unico con cui girano i suoi giochi.',
+    alt: ['Un emulatore su PC, per i giochi che possiedi'] },
+
+  // ---- Apple
+  macos: { nome: 'macOS 27 Golden Gate', gruppo: 'macOS',
+    perche: 'È l’unico sistema che sfrutta tutto il chip: grafica, Neural Engine e gestione dell’energia.',
+    alt: ['Linux in macchina virtuale, per esempio con UTM'] },
+  macosm3: { nome: 'macOS 27 Golden Gate', gruppo: 'macOS',
+    perche: 'È l’unico sistema che sfrutta tutto il chip: grafica, Neural Engine e gestione dell’energia.',
+    alt: ['Asahi Linux: sugli M3 è ancora senza accelerazione grafica e sospensione'] },
+  macosasahi: { nome: 'macOS 27 Golden Gate', gruppo: 'macOS',
+    perche: 'Riceve ancora l’ultima versione, ed è il sistema che sfrutta tutto il chip.',
+    alt: ['Fedora Asahi Remix, Linux nativo per M1 e M2'] },
+  ios27: { nome: 'iOS 27 o iPadOS 27', gruppo: 'iOS e iPadOS',
+    perche: 'Su iPhone e iPad si installa solo il sistema di Apple, e questo chip riceve ancora l’ultima versione.', alt: [] },
+  ipados27: { nome: 'iPadOS 27', gruppo: 'iOS e iPadOS',
+    perche: 'Gli iPad Pro con questo chip ricevono ancora l’ultima versione.', alt: [] },
+  ios18: { nome: 'iOS 18', gruppo: 'iOS e iPadOS',
+    perche: 'Gli iPhone con questo chip si fermano a iOS 18: restano usabili, ma ricevono solo correzioni di sicurezza.', alt: [] },
+  ios17: { nome: 'iPadOS 17', gruppo: 'iOS e iPadOS',
+    perche: 'È l’ultima versione per gli iPad Pro con questo chip.', alt: [] },
+  ios16: { nome: 'iOS 16 o iPadOS 16', gruppo: 'iOS e iPadOS',
+    perche: 'È l’ultima versione per iPhone e iPad Pro con questo chip.', alt: [] },
+  ios15: { nome: 'iOS 15', gruppo: 'iOS e iPadOS',
+    perche: 'Gli iPhone di questa generazione si fermano qui. Alcuni iPad con lo stesso chip arrivano poco più avanti.', alt: [] },
+  ios12: { nome: 'iOS 12', gruppo: 'iOS e iPadOS',
+    perche: 'Gli iPhone di questa generazione si fermano qui e molte app non si installano più.', alt: [] },
+  iosantico: { nome: 'La versione di iOS dell’epoca', gruppo: 'iOS e iPadOS',
+    perche: 'Si ferma tra iPhone OS 3 e iOS 10, senza più aggiornamenti: oggi è un pezzo da collezione.', alt: [] },
+  watchos: { nome: 'watchOS', gruppo: 'Sistema del produttore',
+    perche: 'È un chip da orologio: riceve solo il sistema di Apple.', alt: [] },
+
+  // ---- Android e telefoni
+  android: { nome: 'Android', gruppo: 'Android',
+    perche: 'È un chip per telefoni e tablet: conviene tenere Android nell’ultima versione offerta dal produttore.',
+    alt: ['LineageOS, quando il produttore smette di aggiornare'] },
+  pixel: { nome: 'Android', gruppo: 'Android',
+    perche: 'I Pixel ricevono Android direttamente da Google, con sette anni di aggiornamenti dal Pixel 8 in poi.',
+    alt: ['GrapheneOS, per più privacy e sicurezza'] },
+  androidvecchio: { nome: 'LineageOS', gruppo: 'LineageOS',
+    perche: 'I produttori hanno smesso di aggiornare i dispositivi con questo chip. LineageOS porta un Android più recente su molti modelli.',
+    alt: ['L’Android originale, senza app bancarie né dati delicati', 'postmarketOS, su pochi modelli'] },
+  androidantico: { nome: 'L’Android dell’epoca', gruppo: 'Android',
+    perche: 'È troppo vecchio anche per i LineageOS attuali. Tienilo scollegato, per esempio come lettore musicale.',
+    alt: ['postmarketOS, su pochi modelli'] },
+  androidtv: { nome: 'Android TV o Fire OS', gruppo: 'Android',
+    perche: 'È un chip per televisori e chiavette: solo il sistema del produttore ha i driver video giusti.', alt: [] },
+  androidauto: { nome: 'Android Automotive', gruppo: 'Sistema del produttore',
+    perche: 'È un chip per auto: il sistema lo sceglie la casa, spesso Android Automotive.', alt: ['QNX'] },
+  wearos: { nome: 'Wear OS', gruppo: 'Sistema del produttore',
+    perche: 'È un chip da orologio: conviene il sistema con cui è venduto.', alt: [] },
+  harmony: { nome: 'HarmonyOS o EMUI', gruppo: 'Sistema del produttore',
+    perche: 'I dispositivi Huawei e Honor ricevono il sistema del produttore: HarmonyOS in Cina, EMUI altrove.', alt: [] },
+  originale: { nome: 'Il sistema originale', gruppo: 'Sistema del produttore',
+    perche: 'È un chip Intel per telefoni e tablet, con driver chiusi: fuori dal sistema con cui è nato funziona poco o niente. Meglio usarlo scollegato dalla rete.', alt: [] },
+
+  // ---- Portatili ARM e Chromebook
+  woa: { nome: 'Windows 11 per ARM', gruppo: 'Windows 11',
+    perche: 'È nato per i portatili Windows su ARM: i programmi x86 girano in emulazione.',
+    alt: ['Ubuntu 26.04 LTS, su alcuni portatili Snapdragon X'] },
+  woanvidia: { nome: 'Windows 11 per ARM', gruppo: 'Windows 11',
+    perche: 'È il chip NVIDIA per PC Windows su ARM, con grafica RTX integrata.',
+    alt: ['Ubuntu per ARM, per l’intelligenza artificiale'] },
+  chromeos: { nome: 'ChromeOS', gruppo: 'ChromeOS',
+    perche: 'È un chip per Chromebook: ChromeOS è il sistema con tutti i driver e gli aggiornamenti.',
+    alt: ['Le app Linux dentro ChromeOS'] },
+
+  // ---- Storici
+  nessuno: { nome: 'Nessun sistema operativo', gruppo: 'Nessun sistema',
+    perche: 'È nato per calcolatrici, terminali e apparecchi dedicati: eseguiva un solo programma, scritto in memoria.', alt: [] },
+  basic: { nome: 'BASIC in ROM', gruppo: 'Sistemi storici',
+    perche: 'I computer domestici con questo chip si accendevano già pronti in BASIC, senza un vero sistema operativo.',
+    alt: ['Un emulatore, per provarlo senza hardware'] },
+  cpm: { nome: 'CP/M', gruppo: 'Sistemi storici',
+    perche: 'È il primo sistema operativo diffuso sui microcomputer, scritto proprio per questa famiglia di chip.',
+    alt: ['BASIC in ROM, sui computer domestici'] },
+  dos: { nome: 'MS-DOS', gruppo: 'Sistemi storici',
+    perche: 'È il sistema dei primi PC IBM e compatibili: tutto il software dell’epoca parte da qui.',
+    alt: ['FreeDOS, ancora aggiornato'] },
+  win31: { nome: 'MS-DOS 6.22 con Windows 3.1', gruppo: 'Sistemi storici',
+    perche: 'È la coppia tipica di questi PC: DOS per i giochi, Windows 3.1 per i programmi.',
+    alt: ['Windows 95, con abbastanza memoria', 'FreeDOS'] },
+  win95: { nome: 'Windows 95', gruppo: 'Sistemi storici',
+    perche: 'È il sistema con cui questi PC sono stati venduti, e quello che i loro giochi si aspettano.',
+    alt: ['MS-DOS 6.22', 'Windows 98 SE, con più memoria'] },
+  win98: { nome: 'Windows 98 SE', gruppo: 'Sistemi storici',
+    perche: 'È la scelta migliore per giochi e programmi di fine anni Novanta. Da usare scollegato da internet.',
+    alt: ['Windows 2000', 'FreeDOS'] },
+  winnt: { nome: 'Windows NT 4.0', gruppo: 'Sistemi storici',
+    perche: 'Questo processore è ottimizzato per codice a 32 bit puro: con NT rende più che con Windows 95.',
+    alt: ['Windows 2000'] },
+  winxp: { nome: 'Windows XP senza internet', gruppo: 'Sistemi storici',
+    perche: 'È il sistema con cui questi PC davano il meglio. Non riceve più correzioni, quindi tienilo scollegato dalla rete.',
+    alt: ['antiX a 32 bit', 'Windows 98 SE, per i giochi più vecchi'] },
+  itanium: { nome: 'HP-UX 11i', gruppo: 'UNIX e mainframe',
+    perche: 'L’architettura Itanium è abbandonata: restano i sistemi per cui fu venduta, ormai fuori supporto.',
+    alt: ['OpenVMS', 'Windows Server 2008 R2 per Itanium'] },
+  unix: { nome: 'Lo UNIX dell’epoca', gruppo: 'UNIX e mainframe',
+    perche: 'Le macchine di questa famiglia nacquero con lo UNIX del loro costruttore.',
+    alt: ['NetBSD, su alcune macchine'] },
+  solaris: { nome: 'Solaris', gruppo: 'UNIX e mainframe',
+    perche: 'È il sistema nato insieme agli SPARC. I modelli più vecchi si fermano a versioni precedenti.',
+    alt: ['NetBSD o OpenBSD, sui modelli più vecchi'] },
+  aix: { nome: 'AIX', gruppo: 'UNIX e mainframe',
+    perche: 'È lo UNIX di IBM, sviluppato insieme ai processori POWER.',
+    alt: ['Linux per Power, dal POWER8 in poi', 'IBM i'] },
+  zos: { nome: 'z/OS', gruppo: 'UNIX e mainframe',
+    perche: 'È il sistema dei mainframe IBM, ancora usato da molte grandi banche.',
+    alt: ['Linux su IBM Z'] },
+  vms: { nome: 'OpenVMS', gruppo: 'UNIX e mainframe',
+    perche: 'È il sistema di Digital per VAX e Alpha, famoso per l’affidabilità.',
+    alt: ['Tru64 UNIX, sugli Alpha', 'NetBSD'] },
+  hpux: { nome: 'HP-UX', gruppo: 'UNIX e mainframe',
+    perche: 'È lo UNIX di HP, scritto per i propri processori PA-RISC.', alt: ['NetBSD'] },
+  amiga: { nome: 'AmigaOS', gruppo: 'Sistemi storici',
+    perche: 'Tra i sistemi per questa famiglia è quello con la comunità più viva.',
+    alt: ['Mac OS classico, sui Macintosh', 'Atari TOS, sugli Atari ST'] },
+  macos9: { nome: 'Mac OS 9', gruppo: 'Sistemi storici',
+    perche: 'È l’ultimo Mac OS classico: massima compatibilità con i programmi dell’epoca.',
+    alt: ['Mac OS 7.6 o 8.6, sui modelli più lenti'] },
+  osxppc: { nome: 'Mac OS X per PowerPC', gruppo: 'Sistemi storici',
+    perche: 'Tiger e Leopard sono le ultime versioni per questi Mac, e quelle con più programmi.',
+    alt: ['MorphOS, su alcuni Mac', 'Debian per PowerPC, non ufficiale'] },
+  riscos: { nome: 'RISC OS', gruppo: 'Sistemi storici',
+    perche: 'È il sistema degli Acorn, i primi computer con processore ARM.', alt: [] },
+  tascabile: { nome: 'Il sistema del palmare', gruppo: 'Sistemi storici',
+    perche: 'È un chip da palmare: funziona solo con il sistema con cui è stato venduto, come Newton OS o Windows Mobile.', alt: [] },
+};
+
+// Il giudizio in una parola, dal punteggio complessivo
+const GIUDIZI = [
+  [80, 'Eccezionale'], [68, 'Ottimo'], [55, 'Buono'], [42, 'Sufficiente'],
+  [28, 'Modesto'], [12, 'Superato'], [0, 'Da museo'],
+];
+const giudizio = (s) => GIUDIZI.find(([soglia]) => s >= soglia)[1];
+
+// La pianta di un chip, ricavata dai suoi dati: core, cache, grafica, chiplet.
+// È uno schema, non una foto: le proporzioni sono verosimili, non misurate.
+//
+// Un blocco è { x, y, w, h, k, i } in un quadrato di lato 1. Tipi (k):
+//   P core grande   E core efficiente   L core a basso consumo   C cache   G grafica
+//   I memoria e porte   A altro (moduli non descritti dai dati)   S supporto (sotto i chiplet)
+//   R registri   M controllo   U calcolo (questi tre solo nei chip storici)
+
+// ---------------------------------------------------------------- colore
+// Lo spettro visibile, da una lunghezza d'onda in nanometri a rosso, verde e blu (0-1).
+const campana = (x, centro, largo) => Math.exp(-((x - centro) ** 2) / (2 * largo * largo));
+function spettro(nm) {
+  return [
+    campana(nm, 604, 52) + 0.5 * campana(nm, 425, 26),
+    campana(nm, 543, 47) * 0.94,
+    campana(nm, 458, 37) * 1.05,
+  ];
+}
+// Un reticolo rimanda più ordini insieme: colori puri in basso, pastello in alto.
+const SPETTRO_MAX = 3200;
+function arcobaleno(w) {
+  const c = [0, 0, 0];
+  for (let n = 1; n <= 7; n++) {
+    const s = spettro(w / n), forza = 1 / n ** 0.55;
+    for (let k = 0; k < 3; k++) c[k] += s[k] * forza;
+  }
+  return c;
+}
+
+// Una pellicola sottile colora il silicio secondo lo spessore: oro, magenta, blu, verde, poi di nuovo oro.
+// Qui si somma davvero tutto lo spettro, con le curve dell'occhio umano (Wyman, 2013).
+const PELLICOLA_MAX = 2400;
+const TAVOLA_PELLICOLA = (() => {
+  const g = (l, m, a, b) => Math.exp(-0.5 * ((l - m) / (l < m ? a : b)) ** 2), onde = [], n = 1024, out = [];
+  let X0 = 0, Y0 = 0, Z0 = 0;
+  for (let l = 380; l <= 740; l += 8) {
+    const x = 1.056 * g(l, 599.8, 37.9, 31) + 0.362 * g(l, 442, 16, 26.7) - 0.065 * g(l, 501.1, 20.4, 26.2);
+    const y = 0.821 * g(l, 568.8, 46.9, 40.5) + 0.286 * g(l, 530.9, 16.3, 31.1);
+    const z = 1.217 * g(l, 437, 11.8, 36) + 0.681 * g(l, 459, 26, 13.8);
+    onde.push([l, x, y, z]); X0 += x; Y0 += y; Z0 += z;
+  }
+  for (let i = 0; i < n; i++) {
+    const d = (i + 0.5) / n * PELLICOLA_MAX; let X = 0, Y = 0, Z = 0;
+    for (const [l, x, y, z] of onde) { const r = 0.5 + 0.5 * Math.cos(2 * Math.PI * d / l); X += r * x; Y += r * y; Z += r * z; }
+    X *= 0.9505 / X0; Y /= Y0; Z *= 1.089 / Z0;
+    out.push([3.2406 * X - 1.5372 * Y - 0.4986 * Z, -0.9689 * X + 1.8758 * Y + 0.0415 * Z, 0.0557 * X - 0.204 * Y + 1.057 * Z]
+      .map((v) => { const u = Math.min(1, Math.max(0, v)); return u <= 0.0031308 ? 12.92 * u : 1.055 * u ** (1 / 2.4) - 0.055; }));
+  }
+  return out;
+})();
+const pellicola = (nm) => TAVOLA_PELLICOLA[Math.min(1023, Math.max(0, (nm / PELLICOLA_MAX * 1024) | 0))];
+// Lo spessore cresce dal centro al bordo del wafer, cioè con gli anni; ogni tipo di blocco lo sposta un poco.
+const spessore = (quota, passo) => 560 + 760 * quota + 560 * (passo - 0.56);
+
+// Numeri casuali ma sempre uguali per lo stesso processore
+function dado(seme) {
+  let a = seme >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function semeDi(testo) {
+  let h = 2166136261;
+  for (let i = 0; i < testo.length; i++) h = Math.imul(h ^ testo.charCodeAt(i), 16777619);
+  return h >>> 0;
+}
+
+// ---------------------------------------------------------------- pianta
+function contaCore(r) {
+  const n = { P: 0, E: 0, L: 0 };
+  if (r.cc) {
+    for (const pezzo of r.cc.split('+')) {
+      const m = /^(\d+)(P|E|LPE)$/.exec(pezzo.trim());
+      if (m) n[m[2] === 'LPE' ? 'L' : m[2]] += +m[1];
+    }
+  }
+  if (!n.P && !n.E) n.P = r.c;
+  return n;
+}
+
+// Quanti core per chiplet: 0 se il chip è un pezzo unico
+function coreColChiplet(r) {
+  if (r.m !== 'AMD') return 0;
+  if (/Naples|Whitehaven|Colfax/.test(r.u)) return 8;
+  if (/Matisse|Vermeer|Raphael|Granite Ridge|Rome|Milan|Genoa|Castle Peak|Chagall|Storm Peak|Shimada|Dragon Range|Fire Range|Grado/.test(r.u)) return 8;
+  if (/Bergamo|Siena|Sorano/.test(r.u)) return 16;
+  if (/Turin/.test(r.u)) return r.c > 128 || /Dense/.test(r.u) ? 16 : 8;
+  if (/Zen 6/.test(r.u)) return r.c > 96 ? 32 : 12;
+  return 0;
+}
+
+// Divide un'area in una griglia di celle con un piccolo spazio
+function griglia(out, x, y, w, h, colonne, righe, n, k, spazio) {
+  const cw = w / colonne, ch = h / righe;
+  for (let i = 0; i < n; i++) {
+    const cx = i % colonne, cy = (i / colonne) | 0;
+    out.push({ x: x + cx * cw + spazio / 2, y: y + cy * ch + spazio / 2, w: cw - spazio, h: ch - spazio, k, i });
+  }
+}
+// La griglia più quadrata possibile per n celle in un'area w × h
+function forma(n, w, h, lungo = 1) {
+  let meglio = null;
+  for (let c = 1; c <= n; c++) {
+    const r = Math.ceil(n / c), lato = Math.log((w / c) / (h / r) / lungo);
+    const costo = Math.abs(lato) + (c * r - n) * 0.12;
+    if (!meglio || costo < meglio.costo) meglio = { c, r, costo };
+  }
+  return meglio;
+}
+
+function pianta(r) {
+  const out = [];
+  const n = contaCore(r);
+  const totale = n.P + n.E + n.L;
+  const conGrafica = !!r.gpu || r.k === 't';
+
+  // ---- chip storici: niente cache, si vedono le unità di base
+  if (r.c === 1 && r.y < 1989) {
+    const d = dado(semeDi(r.n)), a = 0.36 + d() * 0.14, b = 0.42 + d() * 0.12;
+    out.push({ x: 0.07, y: 0.08, w: a, h: b, k: 'M', i: 0 });
+    out.push({ x: 0.07 + a + 0.02, y: 0.08, w: 0.84 - a, h: b * 0.62, k: 'R', i: 0 });
+    out.push({ x: 0.07 + a + 0.02, y: 0.1 + b * 0.62, w: 0.84 - a, h: b * 0.38 - 0.02, k: 'I', i: 0 });
+    out.push({ x: 0.07, y: 0.1 + b, w: 0.86, h: 0.82 - b, k: 'U', i: 0 });
+    return out;
+  }
+
+  // ---- chiplet: più pezzi di silicio sullo stesso supporto
+  const perChiplet = coreColChiplet(r);
+  if (perChiplet) {
+    const quanti = Math.max(1, Math.ceil(r.c / perChiplet));
+    out.push({ x: 0.02, y: 0.02, w: 0.96, h: 0.96, k: 'S', i: 0 });
+    const posti = [];
+    if (/Naples|Whitehaven|Colfax/.test(r.u)) {
+      const q = Math.max(2, quanti);
+      for (let i = 0; i < q; i++) posti.push([0.09 + (i % 2) * 0.43, q > 2 ? 0.09 + (i >> 1) * 0.43 : 0.26, 0.39, q > 2 ? 0.39 : 0.48]);
+    } else if (quanti <= 2) {
+      out.push({ x: 0.12, y: 0.56, w: 0.76, h: 0.32, k: 'I', i: 0 });
+      for (let i = 0; i < quanti; i++) posti.push([0.12 + i * 0.4, 0.12, 0.36, 0.37]);
+    } else {
+      out.push({ x: 0.41, y: 0.1, w: 0.18, h: 0.8, k: 'I', i: 0 });
+      const lato = Math.ceil(quanti / 2), col = lato > 2 ? 2 : 1, rig = Math.ceil(lato / col);
+      const pw = 0.33 / col, ph = 0.8 / rig;
+      for (let i = 0; i < quanti; i++) {
+        const destra = i % 2, j = i >> 1;
+        posti.push([(destra ? 0.61 : 0.06) + (j % col) * pw + 0.006, 0.1 + ((j / col) | 0) * ph + 0.008, pw - 0.012, ph - 0.016]);
+      }
+    }
+    let resto = r.c, indice = 0;
+    for (const [x, y, w, h] of posti) {
+      const qui = Math.min(resto, Math.ceil(r.c / posti.length)); resto -= qui;
+      if (qui <= 0) break;
+      const colonne = Math.ceil(qui / 2), alto = h * 0.36, sp = Math.min(0.012, w / colonne * 0.14);
+      const orizz = w >= h;
+      const inizio = out.length;
+      if (orizz) {
+        griglia(out, x, y, w, alto, colonne, 1, colonne, 'P', sp);
+        griglia(out, x, y + h - alto, w, alto, colonne, 1, qui - colonne, 'P', sp);
+        out.push({ x: x + sp / 2, y: y + alto + sp / 2, w: w - sp, h: h - 2 * alto - sp, k: 'C', i: 0 });
+      } else {
+        const largo = w * 0.36, spv = Math.min(0.012, h / colonne * 0.14);
+        griglia(out, x, y, largo, h, 1, colonne, colonne, 'P', spv);
+        griglia(out, x + w - largo, y, largo, h, 1, colonne, qui - colonne, 'P', spv);
+        out.push({ x: x + largo + spv / 2, y: y + spv / 2, w: w - 2 * largo - spv, h: h - spv, k: 'C', i: 0 });
+      }
+      for (let b = inizio; b < out.length; b++) if (out[b].k === 'P') out[b].i = indice++;
+    }
+    return out;
+  }
+
+  // ---- pezzo unico
+  let x0 = 0.045, x1 = 0.955, y0 = 0.045, y1 = 0.955;
+  const memoriaDentro = r.y >= 2008 || r.k === 't' || r.k === 'e' || (r.m === 'AMD' && r.y >= 2003);
+  if (memoriaDentro) {
+    griglia(out, x0, y1 - 0.075, x1 - x0, 0.075, r.c > 16 ? 8 : 4, 1, r.c > 16 ? 8 : 4, 'I', 0.01);
+    y1 -= 0.09;
+  }
+  if (r.k === 't') {                                   // SoC da telefono: metà del chip non è CPU
+    out.push({ x: x0, y: y0, w: 0.4, h: 0.3, k: 'A', i: 0 });
+    out.push({ x: x0 + 0.415, y: y0, w: 0.24, h: 0.3, k: 'A', i: 1 });
+    out.push({ x: x0 + 0.67, y: y0, w: x1 - x0 - 0.67, h: 0.3, k: 'A', i: 2 });
+    y0 += 0.315;
+  }
+  if (conGrafica) {
+    const wg = r.k === 't' ? 0.32 : r.y >= 2013 ? 0.3 : 0.24;
+    out.push({ x: x1 - wg, y: y0, w: wg, h: y1 - y0, k: 'G', i: 0 });
+    x1 -= wg + 0.018;
+  }
+
+  // Molti core uguali: una maglia, con la cache divisa tra i core
+  if (totale > 16 && !n.E) {
+    const { c, r: righe } = forma(totale, x1 - x0, y1 - y0);
+    const cw = (x1 - x0) / c, ch = (y1 - y0) / righe, sp = Math.min(cw, ch) * 0.1;
+    for (let i = 0; i < totale; i++) {
+      const x = x0 + (i % c) * cw + sp / 2, y = y0 + ((i / c) | 0) * ch + sp / 2, w = cw - sp, h = ch - sp;
+      out.push({ x, y, w: w * 0.7, h, k: 'P', i });
+      out.push({ x: x + w * 0.74, y, w: w * 0.26, h, k: 'C', i });
+    }
+    return out;
+  }
+
+  // I core piccoli stanno a destra di quelli grandi, a gruppi
+  const area = n.P + 0.34 * n.E + 0.3 * n.L;
+  const largoE = n.E + n.L ? Math.max(0.12, (x1 - x0) * (0.34 * n.E + 0.3 * n.L) / area) : 0;
+  const mega = r.l || (r.y >= 1999 ? 0.5 : 0.1);
+  const altaC = Math.min(0.36, 0.11 + 0.034 * Math.log2(1 + mega)) * (y1 - y0);
+  const xp1 = n.P ? x1 - largoE - (largoE ? 0.014 : 0) : x0;
+  if (n.P) {
+    const w = xp1 - x0, h = y1 - y0;
+    if (n.P <= 2) {
+      const hc = h - altaC - 0.014;
+      griglia(out, x0, y0, w, hc, n.P, 1, n.P, 'P', 0.012);
+      out.push({ x: x0 + 0.006, y: y0 + hc + 0.014, w: w - 0.012, h: altaC, k: 'C', i: 0 });
+    } else {
+      const sopra = Math.ceil(n.P / 2), hc = (h - altaC) / 2;
+      griglia(out, x0, y0, w, hc, sopra, 1, sopra, 'P', 0.012);
+      griglia(out, x0, y1 - hc, w, hc, sopra, 1, n.P - sopra, 'P', 0.012);
+      for (let b = out.length - (n.P - sopra); b < out.length; b++) out[b].i += sopra;
+      out.push({ x: x0 + 0.006, y: y0 + hc + 0.004, w: w - 0.012, h: altaC - 0.008, k: 'C', i: 0 });
+    }
+  }
+  if (largoE) {
+    const xe = n.P ? x1 - largoE : x0, we = x1 - xe;
+    const quotaL = n.L ? (n.E ? Math.max(0.16, n.L * 0.3 / (n.E * 0.34 + n.L * 0.3)) : 1) : 0;
+    const he = (y1 - y0) * (1 - quotaL);
+    if (n.E) { const f = forma(n.E, we, he); griglia(out, xe, y0, we, he, f.c, f.r, n.E, 'E', 0.01); }
+    if (n.L) { const f = forma(n.L, we, y1 - y0 - he); griglia(out, xe, y0 + he, we, y1 - y0 - he, f.c, f.r, n.L, 'L', 0.012); }
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------- miniature
+// Il passo del reticolo decide la tinta di ogni tipo di blocco
+const PASSO = { P: 0.62, E: 0.36, L: 0.22, C: 0.86, G: 0.74, I: 0.46, A: 0.54, S: 0.1, R: 0.8, M: 0.4, U: 0.64 };
+
+function miniatura(tela, r, lato) {
+  const dpr = Math.min(2, window.devicePixelRatio || 1), px = Math.round(lato * dpr);
+  tela.width = tela.height = px;
+  const g = tela.getContext('2d');
+  g.fillStyle = '#17131f';
+  g.fillRect(0, 0, px, px);
+  const d = dado(semeDi(r.n));
+  for (const b of pianta(r)) {
+    if (b.k === 'S') { g.fillStyle = '#2c2437'; g.fillRect(b.x * px, b.y * px, b.w * px, b.h * px); continue; }
+    const c = pellicola(spessore(r.q || 0, PASSO[b.k]) + (b.x + b.y - 1) * 46 + (d() - 0.5) * 12);
+    g.fillStyle = `rgb(${c.map((v) => Math.round(255 * Math.min(1, 0.08 + 0.92 * v))).join()})`;
+    const x = Math.round(b.x * px), y = Math.round(b.y * px), w = Math.round((b.x + b.w) * px) - x, h = Math.round((b.y + b.h) * px) - y;
+    g.fillRect(x, y, Math.max(1, w > 3 ? w - 1 : w), Math.max(1, h > 3 ? h - 1 : h));    // un filo di buio tra i blocchi
+  }
+}
+
+// ---------------------------------------------------------------- texture per lo zoom
+// Rosso = passo del reticolo, verde = rilievo, blu = momento di accensione.
+function dividi(x, y, w, h, livello, d, foglia) {
+  if (livello <= 0 || Math.max(w, h) < 0.09) { foglia(x, y, w, h); return; }
+  const t = 0.34 + d() * 0.32;
+  if (w > h) { dividi(x, y, w * t, h, livello - 1, d, foglia); dividi(x + w * t, y, w * (1 - t), h, livello - 1, d, foglia); }
+  else { dividi(x, y, w, h * t, livello - 1, d, foglia); dividi(x, y + h * t, w, h * (1 - t), livello - 1, d, foglia); }
+}
+
+function timbro(k, w, h, seme) {                       // disegna un blocco una volta sola, poi si ripete
+  const tela = document.createElement('canvas');
+  tela.width = Math.max(2, Math.round(w)); tela.height = Math.max(2, Math.round(h));
+  const g = tela.getContext('2d', { willReadFrequently: false }), d = dado(seme);
+  const W = tela.width, H = tela.height, base = PASSO[k];
+  g.fillStyle = `rgb(${Math.round(base * 255)},74,0)`; g.fillRect(0, 0, W, H);
+  const profondo = Math.min(W, H) < 26 ? 0 : Math.min(W, H) < 60 ? 2 : k === 'C' ? 3 : 4;
+  const memoria = k === 'C' || k === 'R';
+  dividi(0, 0, 1, 1, profondo, d, (x, y, w1, h1) => {
+    const passo = Math.min(1, Math.max(0, base + (d() - 0.5) * 0.3)), luce = 0.56 + d() * 0.34;
+    const X = x * W + 1, Y = y * H + 1, LW = w1 * W - 2, LH = h1 * H - 2;
+    if (LW < 1 || LH < 1) return;
+    const rosso = Math.round(passo * 255), verde = Math.round(luce * 255);
+    g.fillStyle = `rgb(${rosso},${verde},0)`; g.fillRect(X, Y, LW, LH);
+    if (Math.min(LW, LH) < 7) return;
+    if (memoria || d() < 0.38) {                       // memoria: righe fitte e regolari
+      g.fillStyle = `rgba(${rosso},${Math.round(verde * 0.42)},0,.75)`;
+      const orizz = d() < 0.5, p = 3 + ((d() * 3) | 0);
+      if (orizz) for (let q = Y + p; q < Y + LH - 1; q += p) g.fillRect(X + 1, q, LW - 2, 1);
+      else for (let q = X + p; q < X + LW - 1; q += p) g.fillRect(q, Y + 1, 1, LH - 2);
+      g.fillStyle = `rgba(${rosso},${Math.round(verde * 0.3)},0,.9)`;
+      if (orizz) g.fillRect(X + LW * 0.5 - 1, Y, 2, LH); else g.fillRect(X, Y + LH * 0.5 - 1, LW, 2);
+    } else {                                           // logica: grana irregolare
+      const grani = Math.min(900, (LW * LH) / 14);
+      for (let q = 0; q < grani; q++) {
+        const v = Math.round(verde * (0.55 + d() * 0.75));
+        g.fillStyle = `rgba(${Math.round(Math.min(255, rosso * (0.92 + d() * 0.16)))},${Math.min(255, v)},0,.6)`;
+        g.fillRect(X + d() * (LW - 2), Y + d() * (LH - 2), 1 + d() * 3, 1 + d() * 1.6);
+      }
+    }
+  });
+  return tela;
+}
+
+function dipingiPianta(r, blocchi, lato) {
+  const tela = document.createElement('canvas');
+  tela.width = tela.height = lato;
+  const g = tela.getContext('2d', { willReadFrequently: true });
+  const seme = semeDi(r.n), d = dado(seme);
+  g.fillStyle = 'rgb(110,34,0)'; g.fillRect(0, 0, lato, lato);
+  for (let q = 0; q < 1500; q++) {                     // piste metalliche tra i blocchi
+    g.fillStyle = `rgba(${90 + d() * 90},${40 + d() * 60},0,.5)`;
+    if (d() < 0.5) g.fillRect(d() * lato, d() * lato, 14 + d() * 70, 1); else g.fillRect(d() * lato, d() * lato, 1, 14 + d() * 70);
+  }
+  const passo = lato / 46;                             // piazzole di contatto sul bordo
+  g.fillStyle = 'rgb(200,205,6)';
+  for (let q = 0; q < 46; q++) {
+    const s = passo * 0.46, p = q * passo + passo * 0.27;
+    g.fillRect(p, lato * 0.008, s, s); g.fillRect(p, lato * 0.992 - s, s, s);
+    g.fillRect(lato * 0.008, p, s, s); g.fillRect(lato * 0.992 - s, p, s, s);
+  }
+  const nCore = blocchi.filter((b) => 'PEL'.includes(b.k)).length || 1;
+  const timbri = new Map();
+  let contati = 0;
+  for (const b of blocchi) {
+    const X = Math.round(b.x * lato), Y = Math.round(b.y * lato);
+    const W = Math.max(2, Math.round((b.x + b.w) * lato) - X), H = Math.max(2, Math.round((b.y + b.h) * lato) - Y);
+    if (b.k === 'S') { g.fillStyle = 'rgb(60,58,0)'; g.fillRect(X, Y, W, H); continue; }
+    const ripete = 'PEL'.includes(b.k) || (b.k === 'C' && nCore > 16) || b.k === 'I';
+    const chiave = ripete ? `${b.k}${Math.round(W / 3)}x${Math.round(H / 3)}` : `${b.k}${X}:${Y}`;
+    if (!timbri.has(chiave)) timbri.set(chiave, timbro(b.k, W, H, seme ^ semeDi(ripete ? b.k : chiave)));
+    g.save();                                          // i core si ripetono specchiati, come nei chip veri
+    g.translate(X + W / 2, Y + H / 2);
+    if (ripete) g.scale(b.i & 1 ? -1 : 1, b.y > 0.45 ? -1 : 1);
+    g.drawImage(timbri.get(chiave), -W / 2, -H / 2, W, H);
+    g.restore();
+    let ordine;                                        // prima le porte, poi i core uno a uno, poi il resto
+    if ('PEL'.includes(b.k)) ordine = 34 + Math.round((contati++ / nCore) * 160);
+    else ordine = { I: 14, M: 60, R: 110, U: 160, C: 212, A: 226, G: 240 }[b.k] ?? 220;
+    g.globalCompositeOperation = 'lighter';
+    g.fillStyle = `rgb(0,0,${ordine})`; g.fillRect(X, Y, W, H);
+    g.globalCompositeOperation = 'source-over';
+  }
+  return tela;
+}
+
+// La pianta sotto una luce ferma: serve al confronto e quando manca WebGL
+const SPETTRO_TAVOLA = Array.from({ length: 1024 }, (_, i) => arcobaleno((i + 0.5) / 1024 * SPETTRO_MAX));
+const spettroDi = (w) => SPETTRO_TAVOLA[Math.min(1023, (w / SPETTRO_MAX * 1024) | 0)];
+function illumina(trama, r) {
+  const lato = trama.width, g = trama.getContext('2d'), da = g.getImageData(0, 0, lato, lato), a = da.data;
+  for (let y = 0; y < lato; y++) for (let x = 0; x < lato; x++) {
+    const k = (y * lato + x) * 4, passo = a[k] / 255, rilievo = a[k + 1] / 255, X = x / lato, Y = y / lato;
+    const luce = Math.exp(-((X - 0.3) ** 2 + (Y - 0.22) ** 2) * 1.5), c = pellicola(spessore(r.q, passo) * (0.86 + 0.14 * luce));
+    const s = spettroDi(Math.abs(X - 0.3) * (900 + 1200 * passo) * 1.7), striscia = 0.3 * Math.exp(-((Y - 0.22) ** 2) * 9);
+    for (let q = 0; q < 3; q++) a[k + q] = Math.min(255, 255 * ([0.092, 0.075, 0.122][q] + (c[q] ** 1.1 * (0.46 + 0.62 * luce) + s[q] * striscia) * rilievo));
+    a[k + 3] = 255;
+  }
+  g.putImageData(da, 0, 0);
+  return trama;
+}
+
+// Il palco: un wafer in WebGL2 con un die per ogni processore.
+// Le posizioni sono in pixel CSS rispetto al centro della finestra di vista; y cresce verso il basso.
+
+const SPETTRO_SCALA = 2.4;
+
+// ---------------------------------------------------------------- shader
+const VERTICI_DIE = `#version 300 es
+precision highp float;
+precision highp int;
+layout(location=0) in vec2 aAngolo;
+layout(location=1) in vec3 aDa;       // x, y, lato alla partenza
+layout(location=2) in vec3 aVerso;    // x, y, lato all'arrivo
+layout(location=3) in vec4 aStat;     // ritardo, seme, tipo, ordine di comparsa
+layout(location=4) in vec4 aPianta;   // colonne, righe, quota grafica, quota cache
+layout(location=5) in vec2 aLuce;     // evidenza prima e dopo
+uniform vec2 uTela, uOrigine, uPerno, uCentro;
+uniform float uZoom, uDist, uVolo, uCambio, uComparsa, uRaggio, uTempo, uPochi, uFondo;
+uniform mat3 uAssetto;
+uniform vec4 uLente;                  // centro sul piano, raggio, ingrandimento
+uniform vec2 uMira;                   // il punto che la lente ingrandisce
+uniform int uPasso, uSopra, uAperto;
+out vec2 vUv; out vec3 vPos; out vec2 vSchermo;
+flat out vec3 vT; flat out vec3 vB; flat out vec3 vN;
+flat out vec4 vPianta; flat out vec4 vStat;
+flat out float vLuce; flat out float vLato; flat out float vLampo; flat out int vId;
+
+float dolce(float t){ return t < .5 ? 4.*t*t*t : 1. - pow(-2.*t + 2., 3.)/2.; }
+mat3 giro(vec3 a, float g){
+  float s = sin(g), c = cos(g), o = 1. - c;
+  return mat3(o*a.x*a.x + c, o*a.x*a.y + a.z*s, o*a.z*a.x - a.y*s,
+              o*a.x*a.y - a.z*s, o*a.y*a.y + c, o*a.y*a.z + a.x*s,
+              o*a.z*a.x + a.y*s, o*a.y*a.z - a.x*s, o*a.z*a.z + c);
+}
+void main(){
+  int id = gl_InstanceID;
+  float luce = mix(aLuce.x, aLuce.y, uCambio);
+  bool sopra = id == uSopra || id == uAperto;
+  int strato = sopra ? 2 : (luce > .5 ? 1 : 0);
+  float t = dolce(clamp(uVolo*1.6 - aStat.x*.6, 0., 1.));
+  vec2 p = mix(aDa.xy, aVerso.xy, t);
+  float lato = mix(aDa.z, aVerso.z, t);
+  float arco = sin(3.14159265*t);
+  vec2 via = aVerso.xy - aDa.xy;
+  p += vec2(-via.y, via.x)*arco*(aStat.y - .5)*.3;
+  float z = arco*(50. + 190.*aStat.y);
+
+  float c = clamp((uComparsa*1.25 - aStat.w)/.25, 0., 1.);
+  float posa = 1. - pow(1. - c, 3.);
+  lato *= mix(2.4, 1., posa);
+  vLampo = 1. - posa;
+
+  bool via_ = strato != uPasso || c <= 0.;
+  if (uPasso == 3) {
+    vec2 d = p - uMira;
+    via_ = c <= 0. || max(abs(d.x), abs(d.y)) > uLente.z/uLente.w + lato;
+    p = uLente.xy + d*uLente.w; lato *= uLente.w; z = 0.;
+  } else if (luce > .5) {
+    lato *= 1. + uPochi*(.75 + .22*sin(uTempo*4.2 + aStat.y*6.283));
+  }
+  if (via_) { gl_Position = vec4(3., 3., 0., 1.); return; }
+
+  mat3 M = uAssetto;
+  if (arco > .0005 && uPasso != 3) {
+    float g = aStat.y*6.2831853;
+    M = uAssetto*giro(normalize(vec3(cos(g), sin(g), .3)), t*6.2831853*(aStat.y < .5 ? 1. : -1.));
+  }
+  vec3 q = uAssetto*vec3(p, z) + M*vec3(aAngolo*lato, 0.);
+  float w = max(.08, (uDist - q.z)/uDist);
+  vec2 s0 = uOrigine + q.xy/w;
+  vec2 s = uCentro + (s0 - uPerno)*uZoom;
+  gl_Position = vec4((s.x/uTela.x*2. - 1.)*w, (1. - s.y/uTela.y*2.)*w, 0., w);
+  vUv = aAngolo + .5;
+  vSchermo = s;
+  vPos = mix(q/uRaggio, vec3((s - uCentro)/uRaggio, 0.), uFondo);
+  float inclina = (fract(aStat.y*17.31) - .5)*.075*(1. - uFondo);
+  vN = normalize(M[2] + M[0]*inclina);
+  vT = M[0]; vB = M[1];
+  vPianta = aPianta; vStat = aStat; vLuce = luce; vLato = lato*uZoom; vId = id;
+}`;
+
+const FRAMMENTI_DIE = `#version 300 es
+precision highp float;
+precision highp int;
+in vec2 vUv; in vec3 vPos; in vec2 vSchermo;
+flat in vec3 vT; flat in vec3 vB; flat in vec3 vN;
+flat in vec4 vPianta; flat in vec4 vStat;
+flat in float vLuce; flat in float vLato; flat in float vLampo; flat in int vId;
+uniform sampler2D uSpettro, uTrama, uPellicola;
+uniform vec3 uFaro, uTinte[6];
+uniform vec4 uLente;
+uniform vec2 uLenteSchermo;
+uniform float uTinta, uFondo, uPochi, uMostra, uCorrente, uTempo, uGriglia, uDensita;
+uniform int uPasso, uSopra, uAperto;
+out vec4 oCol;
+
+vec3 arcobaleno(float w){ return texture(uSpettro, vec2(clamp(w/${SPETTRO_MAX}., 0., 1.), .5)).rgb*${SPETTRO_SCALA.toFixed(2)}; }
+float finestra(vec2 p, vec2 a, vec2 b, vec2 f){
+  vec2 s = smoothstep(a - f, a + f, p)*(1. - smoothstep(b - f, b + f, p));
+  return s.x*s.y;
+}
+void main(){
+  if (uPasso == 3 && distance(vSchermo, uLenteSchermo) > uLente.z) discard;
+
+  // --- la pianta: da lontano solo un tono, da vicino i core contati
+  float passo = .56 + (vStat.y - .5)*.16, rilievo = .82, ordine = 0.;
+  float vicino_ = smoothstep(11., 26., vLato);
+  if (vLato > 11.) {
+    vec2 u = vUv;
+    float xg = .95 - vPianta.z, hc = vPianta.w*.5, mezzo = .45 - hc - .02;
+    float su = step(u.y, .5);
+    float yy = mix((u.y - .52 - hc)/mezzo, (u.y - .05)/mezzo, su);
+    vec2 cella = vec2((u.x - .05)/(xg - .07)*vPianta.x, yy*vPianta.y);
+    vec2 f = vec2(1./vLato)*vec2(vPianta.x/(xg - .07), vPianta.y/mezzo);
+    float inCella = finestra(fract(cella), vec2(.07), vec2(.93), f);
+    float inCore = step(0., cella.x)*step(cella.x, vPianta.x)*step(0., yy)*step(yy, 1.)*inCella;
+    float fettaC = finestra(u, vec2(.05, .5 - hc), vec2(xg - .02, .5 + hc), vec2(.8/vLato));
+    float fettaG = vPianta.z > 0. ? finestra(u, vec2(xg, .05), vec2(.95), vec2(.8/vLato)) : 0.;
+    float l2 = smoothstep(.68, .7, fract(cella.y));
+    float p2 = .5 + inCore*(.13 + .16*l2) + fettaC*.33 + fettaG*.24;
+    float r2 = .3 + .56*max(inCore, max(fettaC*.9, fettaG*.86));
+    passo = mix(passo, p2 + (vStat.y - .5)*.12, vicino_);
+    rilievo = mix(rilievo, r2, vicino_);
+  }
+  if (vId == uAperto && uMostra > 0.) {
+    vec4 tr = texture(uTrama, vUv);
+    passo = mix(passo, tr.r, uMostra);
+    rilievo = mix(rilievo, tr.g*1.08, uMostra);
+    ordine = texelFetch(uTrama, ivec2(vUv*vec2(textureSize(uTrama, 0))), 0).b*uMostra;
+  }
+
+  // --- luce: una pellicola sottile dà la tinta di fondo, due reticoli ad angolo retto l'arcobaleno
+  vec3 L = normalize(uFaro - vPos), V = normalize(vec3(0., 0., 3.) - vPos);
+  vec3 h = L + V;
+  float a = dot(h, vT), b = dot(h, vB), n = max(dot(normalize(h), vN), 0.);
+  float periodo = mix(900., 2100., passo);
+  // lo spessore cresce dal centro al bordo, cioè con gli anni: gli anelli di colore sono epoche
+  float ottico = (560. + 760.*sqrt(vStat.w) + 38.*(vStat.y - .5) + 560.*(passo - .56))*(.82 + .18*n);
+  vec3 film = pow(texture(uPellicola, vec2(ottico/${PELLICOLA_MAX}., .5)).rgb, vec3(1.2));
+  vec3 riga = arcobaleno(abs(a)*periodo)*(.03 + .97*exp(-b*b*7.))
+            + arcobaleno(abs(b)*periodo*1.04)*(.03 + .97*exp(-a*a*7.));
+  vec3 fondo = vec3(.092, .075, .122);
+  vec3 irid = film*(.25 + .66*pow(n, 4.)) + riga*.33;
+  vec3 col = fondo + irid*rilievo + vec3(1., .9, .66)*(pow(n, 60.)*.34 + pow(n, 700.)*.5)*(1. - .5*uFondo);
+  vec3 spento = fondo*1.5 + irid*rilievo*.11;
+
+  // --- accensione: la corrente entra dai bordi e raggiunge un core dopo l'altro
+  if (vId == uAperto && ordine > .01 && uCorrente > 0.) {
+    float fronte = uCorrente*1.12 - ordine;
+    float acceso = smoothstep(0., .015, fronte);
+    float ondata = acceso*exp(-fronte*13.);
+    float core = step(.12, ordine)*step(ordine, .79);
+    float vita = .5 + .5*sin(uTempo*(2.2 + 5.*fract(ordine*37.7)) + ordine*190.);
+    col += vec3(1., .8, .26)*(ondata*.95 + acceso*core*(.1 + .16*vita))*(.35 + rilievo);
+  }
+
+  float alfa = 1.;
+  col = mix(spento, col, vLuce);
+  if (uPochi > 0. && vLuce > .5) col = mix(col, vec3(1., .86, .25), uPochi*.78);
+  if (uTinta > 0.) {
+    col = mix(col, uTinte[int(vStat.z)], uTinta);
+    alfa = mix(1., mix(.09, uDensita, vLuce), uTinta);
+  }
+  col = mix(col, vec3(1., .95, .74), vLampo);
+  alfa *= mix(1., .0, clamp(vLampo*1.25 - .25, 0., 1.));
+  if (vId == uSopra && uPasso >= 2 && uFondo < .01) {
+    vec2 e = min(vUv, 1. - vUv)*vLato;
+    col = mix(vec3(1., .97, .86), col, smoothstep(1.6, 2.4, min(e.x, e.y)));
+    alfa = 1.;
+  }
+  if (vId != uAperto) {
+    float d = distance(vPos.xy, vec2(0.));
+    col *= mix(1., .16 + .3*exp(-d*d*1.2), uFondo);
+    alfa *= mix(1., uGriglia, uFondo);
+  }
+  oCol = vec4(col*alfa, alfa);
+}`;
+
+const VERTICI_DISCO = `#version 300 es
+precision highp float;
+layout(location=0) in vec2 aAngolo;
+uniform vec2 uTela, uOrigine, uPerno, uCentro;
+uniform float uZoom, uDist, uRaggio;
+uniform mat3 uAssetto;
+uniform vec4 uDisco;                  // centro, raggio, opacità
+uniform vec4 uLente;
+uniform int uPasso;                   // 0 disco, 1 fondo pieno, 2 fondo della lente
+out vec2 vP; out vec3 vPos;
+void main(){
+  if (uPasso == 1) { gl_Position = vec4(aAngolo*2., 0., 1.); vP = vec2(0.); vPos = vec3(0.); return; }
+  vec2 p = uPasso == 2 ? uLente.xy + aAngolo*2.05*uLente.z : uDisco.xy + aAngolo*2.7*uDisco.z;
+  vec3 q = uAssetto*vec3(p, 0.);
+  float w = max(.08, (uDist - q.z)/uDist);
+  vec2 s = uCentro + (uOrigine + q.xy/w - uPerno)*uZoom;
+  gl_Position = vec4((s.x/uTela.x*2. - 1.)*w, (1. - s.y/uTela.y*2.)*w, 0., w);
+  vP = uPasso == 2 ? aAngolo*2.05 : aAngolo*2.7;
+  vPos = q/uRaggio;
+}`;
+
+const FRAMMENTI_DISCO = `#version 300 es
+precision highp float;
+precision highp int;
+in vec2 vP; in vec3 vPos;
+uniform vec4 uDisco, uPieno;
+uniform vec3 uFaro;
+uniform mat3 uAssetto;
+uniform int uPasso;
+uniform float uOmbra, uFondo;
+out vec4 oCol;
+void main(){
+  if (uPasso == 1) { oCol = vec4(uPieno.rgb*uPieno.a, uPieno.a); return; }
+  float r = length(vP), f = fwidth(r);
+  vec3 L = normalize(uFaro - vPos), V = normalize(vec3(0., 0., 3.) - vPos);
+  if (uPasso == 2) {
+    float d = 1. - smoothstep(1. - f, 1., r);
+    oCol = vec4(vec3(.085, .07, .112)*d, d); return;
+  }
+  float tacca = .021 - length(vP - vec2(0., 1.003));
+  float bordo = max(r - 1., tacca);
+  float dentro = 1. - smoothstep(-f, f, bordo);
+  // silicio lucidato: riflette la stanza gialla da un lato e il buio dall'altro
+  float smusso = smoothstep(.978, 1., r);
+  vec3 n = normalize(uAssetto[2] + vec3(normalize(vP + 1e-5)*smusso*.9, 0.));
+  vec3 R = reflect(-V, n);
+  float stanza = smoothstep(-.25, .75, R.x*.5 - R.y*.8);
+  float luce = pow(max(dot(R, L), 0.), 26.);
+  vec3 col = mix(vec3(.105, .086, .135), vec3(.36, .29, .24), stanza*.55) + vec3(1., .88, .6)*luce*.5;
+  col = mix(col, vec3(.93, .8, .5)*(.32 + .8*stanza), smusso*.85);
+  float anello = smoothstep(f*1.6, 0., abs(r - .984));
+  col *= (1. - anello*.35)*(1. - uFondo*.86);
+  vec2 om = vP - vec2(.018, .05);
+  float ombra = uOmbra*(1. - uFondo)*exp(-max(length(om) - .985, 0.)*13.)*(1. - dentro);
+  float alfa = (dentro + ombra)*uDisco.w;
+  oCol = vec4(col*dentro*uDisco.w, alfa);
+}`;
+
+// ---------------------------------------------------------------- disposizioni
+// Il wafer: anelli per anno dal centro, e dentro ogni anello spicchi per tipo.
+function celleWafer(D) {
+  const N = D.length, m = Math.ceil(Math.sqrt(N / Math.PI)) + 3, celle = [];
+  for (let j = -m; j < m; j++) for (let i = -m; i < m; i++) {
+    const x = i + 0.5, y = j + 0.5;
+    celle.push([x, y, Math.hypot(x, y), (Math.atan2(x, -y) + 2 * Math.PI) % (2 * Math.PI)]);
+  }
+  celle.sort((a, b) => a[2] - b[2] || a[3] - b[3]);
+  const posto = new Float32Array(N * 2), confini = new Map();
+  let da = 0;
+  while (da < N) {
+    let a = da; while (a < N && D[a].y === D[da].y) a++;
+    const anello = celle.slice(da, a).sort((p, q) => p[3] - q[3]);
+    const chi = []; for (let i = da; i < a; i++) chi.push(i);
+    chi.sort((p, q) => ORDINE_TIPI.indexOf(D[p].k) - ORDINE_TIPI.indexOf(D[q].k) || p - q);
+    chi.forEach((i, k) => { posto[i * 2] = anello[k][0]; posto[i * 2 + 1] = anello[k][1]; });
+    confini.set(D[da].y, [Math.sqrt(da / Math.PI), Math.sqrt(a / Math.PI)]);
+    da = a;
+  }
+  return { posto, confini, raggio: Math.sqrt(N / Math.PI) + 0.85 };
+}
+
+function celleTipi(D) {
+  const gruppi = {};
+  for (const k of ORDINE_TIPI) {
+    const chi = []; D.forEach((r, i) => { if (r.k === k) chi.push(i); });
+    const m = Math.ceil(Math.sqrt(chi.length / Math.PI)) + 3, celle = [];
+    for (let j = -m; j < m; j++) for (let i = -m; i < m; i++) celle.push([i + 0.5, j + 0.5, Math.hypot(i + 0.5, j + 0.5)]);
+    celle.sort((a, b) => a[2] - b[2] || Math.atan2(a[1], a[0]) - Math.atan2(b[1], b[0]));
+    gruppi[k] = { chi, celle: celle.slice(0, chi.length), raggio: Math.sqrt(chi.length / Math.PI) + 0.85 };
+  }
+  return gruppi;
+}
+
+function creaPalco({ tela, finestra, ridotto, suQuadro, piatto = false }) {
+  const gl = piatto ? null : tela.getContext('webgl2', { antialias: true, alpha: true, premultipliedAlpha: true });
+  const g2 = gl ? null : tela.getContext('2d');         // senza WebGL2 lo stesso palco, disegnato in piano
+
+  // ---- risorse
+  const compila = (tipo, testo) => {
+    const s = gl.createShader(tipo); gl.shaderSource(s, testo); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s) || 'shader');
+    return s;
+  };
+  const programma = (v, f) => {
+    const p = gl.createProgram();
+    gl.attachShader(p, compila(gl.VERTEX_SHADER, v)); gl.attachShader(p, compila(gl.FRAGMENT_SHADER, f));
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) || 'programma');
+    const u = {};
+    for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) {
+      const nome = gl.getActiveUniform(p, i).name.replace(/\[0\]$/, '');
+      u[nome] = gl.getUniformLocation(p, nome);
+    }
+    return { p, u };
+  };
+  let die, disco, vaoDie, vaoDisco, bPos, bStat, bPianta, bLuce, spettroTex, pellicolaTex, tramaTex;
+
+  // ---- stato
+  let N = 0, D = [], pos = new Float32Array(0), stat = new Float32Array(0), piante = new Float32Array(0), luci = new Float32Array(0);
+  let celle = null, tipi = null, vista = 'wafer', dischi = [], dischiPrima = [], scala = null;
+  let W = 1, H = 1, dpr = 1, rett = { x: 0, y: 0, w: 1, h: 1 }, raggio = 300, latoDie = 6;
+  let volo = 1, voloDa = 0, voloDurata = 1, cambio = 1, cambioDa = 0;
+  let tinta = 0, tintaVerso = 0, comparsa = 0, comparsaDa = -1, pochi = 0, pochiVerso = 0;
+  let tinte = new Float32Array(18), accese = null;
+  let fondo = 0, fondoVerso = 0, fondoDa = 0, fondoInizio = 0, fondoDurata = 1, aperto = -1, bersaglio = { x: 0, y: 0, lato: 400 }, viaggio = null;
+  let mostra = 0, corrente = 0, correnteDa = -1;
+  let puntatore = null, sopra = -1, riposo = -1;
+  const lente = { x: 0, y: 0, cx: 0, cy: 0, forza: 0, raggio: 84, pronta: false, visibile: true };
+  const inclinazione = { x: 0, y: 0, z: -0.17 }, faro = { x: -0.5, y: -0.6, z: 1.15 };
+  let assetto = [1, 0, 0, 0, 1, 0, 0, 0, 1];
+  const DIST = 1700;
+  let ultimo = 0, vivo = true, perso = false, sporco = true, qualita = 1, lenti = 0;
+
+  function prepara() {
+    if (!gl) return;
+    die = programma(VERTICI_DIE, FRAMMENTI_DIE);
+    disco = programma(VERTICI_DISCO, FRAMMENTI_DISCO);
+    const angoli = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, angoli);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-0.5, -0.5, 0.5, -0.5, -0.5, 0.5, 0.5, 0.5]), gl.STATIC_DRAW);
+    vaoDisco = gl.createVertexArray(); gl.bindVertexArray(vaoDisco);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    vaoDie = gl.createVertexArray(); gl.bindVertexArray(vaoDie);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    const istanza = (b, voci, passo) => {
+      gl.bindBuffer(gl.ARRAY_BUFFER, b);
+      for (const [luogo, n, dove] of voci) {
+        gl.enableVertexAttribArray(luogo); gl.vertexAttribPointer(luogo, n, gl.FLOAT, false, passo * 4, dove * 4);
+        gl.vertexAttribDivisor(luogo, 1);
+      }
+    };
+    bPos = gl.createBuffer(); bStat = gl.createBuffer(); bPianta = gl.createBuffer(); bLuce = gl.createBuffer();
+    istanza(bPos, [[1, 3, 0], [2, 3, 3]], 6);
+    istanza(bStat, [[3, 4, 0]], 4);
+    istanza(bPianta, [[4, 4, 0]], 4);
+    istanza(bLuce, [[5, 2, 0]], 2);
+    gl.bindVertexArray(null);
+
+    const striscia = (colore) => {
+      const n = 1024, punti = new Uint8Array(n * 4).fill(255), t = gl.createTexture();
+      for (let i = 0; i < n; i++) colore(i, n).forEach((v, k) => { punti[i * 4 + k] = Math.min(255, v * 255); });
+      gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, n, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, punti);
+      for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+      return t;
+    };
+    spettroTex = striscia((i, n) => arcobaleno((i + 0.5) / n * SPETTRO_MAX).map((v) => v / SPETTRO_SCALA));
+    pellicolaTex = striscia((i) => TAVOLA_PELLICOLA[i]);
+    tramaTex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tramaTex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([140, 160, 0, 255]));
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    if (N) carica(true);
+  }
+  function carica(tutto) {
+    if (!gl) { coloraPiatto(); return; }
+    const invia = (b, dati) => { gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, dati, gl.DYNAMIC_DRAW); };
+    invia(bPos, pos); invia(bStat, stat); invia(bLuce, luci);
+    if (tutto) invia(bPianta, piante);
+  }
+  tela.addEventListener('webglcontextlost', (e) => { e.preventDefault(); perso = true; });
+  tela.addEventListener('webglcontextrestored', () => { perso = false; prepara(); sporco = true; });
+  prepara();
+
+  // ---- disposizioni
+  const dolce = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+  function fermaVolo() {                                // se si cambia vista a metà volo si riparte da dove si è
+    const v = voloAttuale();
+    for (let i = 0; i < N; i++) {
+      const t = dolce(Math.min(1, Math.max(0, v * 1.6 - stat[i * 4] * 0.6)));
+      for (let k = 0; k < 3; k++) pos[i * 6 + k] += (pos[i * 6 + 3 + k] - pos[i * 6 + k]) * t;
+    }
+  }
+  const voloAttuale = () => volo;
+
+  function disponi(nome) {
+    const w = rett.w, h = rett.h;
+    dischi = []; scala = { nome };
+    const metti = (i, x, y, lato) => { pos[i * 6 + 3] = x; pos[i * 6 + 4] = y; pos[i * 6 + 5] = lato; };
+    if (nome === 'wafer') {
+      const R = Math.min(w, h) / 2 - 4, passo = R / 1.035 / celle.raggio;
+      raggio = R; latoDie = passo * 0.88;
+      for (let i = 0; i < N; i++) metti(i, celle.posto[i * 2] * passo, celle.posto[i * 2 + 1] * passo, latoDie);
+      dischi.push({ x: 0, y: 0, r: R });
+      scala.anni = celle.confini; scala.passo = passo; scala.r = R;
+    } else if (nome === 'tipi') {
+      const alto = h > w * 1.15, spazio = 5, etichetta = 50;
+      const righe = alto ? [['u'], ['s', 'g'], ['w', 't', 'e']] : [['u', 's'], ['g', 'w', 't', 'e']];
+      const larghezza = (r) => r.reduce((s, k) => s + 2 * tipi[k].raggio * 1.035, 0) + spazio * (r.length - 1);
+      const altezza = righe.reduce((s, r) => s + 2 * Math.max(...r.map((k) => tipi[k].raggio)) * 1.035, 0);
+      const colonne = w < 480;                          // sul telefono colonne uguali, così i nomi non si toccano
+      const passo = Math.min(colonne ? Math.min(...righe.map((r) => w / r.length / (2 * Math.max(...r.map((k) => tipi[k].raggio)) * 1.035 + 1))) : w / Math.max(...righe.map(larghezza)), (h - etichetta * righe.length) / altezza);
+      latoDie = passo * 0.88; raggio = Math.min(w, h) / 2;
+      scala.gruppi = [];
+      let y = -(altezza * passo + etichetta * righe.length) / 2;
+      for (const riga of righe) {
+        const hr = 2 * Math.max(...riga.map((k) => tipi[k].raggio)) * 1.035 * passo;
+        const libero = (w - larghezza(riga) * passo) / (riga.length + 1);
+        let x = -w / 2 + libero;
+        for (const [c, k] of riga.entries()) {
+          const g = tipi[k], r = g.raggio * 1.035 * passo, cx = colonne ? (c + 0.5) * w / riga.length - w / 2 : x + r, cy = y + hr - r;
+          g.chi.forEach((i, q) => metti(i, cx + g.celle[q][0] * passo, cy + g.celle[q][1] * passo, latoDie));
+          dischi.push({ x: cx, y: cy, r }); scala.gruppi.push({ k, x: cx, y: cy + r, r });
+          x += 2 * r + spazio * passo + libero;
+        }
+        y += hr + etichetta;
+      }
+    } else {
+      const stretto = w < 520;
+      const m = { s: stretto ? 34 : 52, d: 10, a: 14, b: stretto ? 46 : 52 };
+      const px = -w / 2 + m.s, py = -h / 2 + m.a, pw = w - m.s - m.d, ph = h - m.a - m.b;
+      raggio = Math.min(w, h) / 2;
+      Object.assign(scala, { px, py, pw, ph });
+      if (nome === 'tempo') {
+        const xDi = (a) => px + (a - 1970.2) / (2027 - 1970.2) * pw, yDi = (p) => py + (106 - p) / 270 * ph;
+        latoDie = Math.min(7, Math.max(2.6, pw / 57 / 2.5));
+        const colonna = pw / 57 * 0.96, riga = latoDie * 1.04, conta = new Map();
+        const chiave = (i) => D[i].y * 1000 + Math.round(yDi(D[i].P) / riga);
+        for (let i = 0; i < N; i++) conta.set(chiave(i), (conta.get(chiave(i)) || 0) + 1);
+        const messi = new Map();
+        for (let i = 0; i < N; i++) {
+          const c = chiave(i), n = conta.get(c), k = messi.get(c) || 0; messi.set(c, k + 1);
+          const passo = Math.min(latoDie * 1.06, colonna / n);
+          metti(i, xDi(D[i].y + 0.5) + (k - (n - 1) / 2) * passo, yDi(D[i].P), latoDie);
+        }
+        Object.assign(scala, { xDi, yDi });
+      } else {
+        const xDi = (p) => px + p / 100 * pw, yDi = (e) => py + (100 - e) / 100 * ph;
+        latoDie = Math.min(7, Math.max(3, pw / 120));
+        for (let i = 0; i < N; i++) {
+          const s = stat[i * 4 + 1], s2 = (s * 97.13) % 1, r = D[i];
+          const p = Math.min(100, Math.max(0, r.P)), e = r.E;
+          metti(i, xDi(p) + (r.P <= 0 ? s * 9 : 0), yDi(e) + (e <= 0 ? -s2 * 12 : e >= 100 ? s2 * 12 : (s2 - 0.5) * ph / 100), latoDie);
+        }
+        Object.assign(scala, { xDi, yDi });
+      }
+    }
+  }
+
+  function ritardi(nome) {
+    const R = Math.min(rett.w, rett.h);
+    for (let i = 0; i < N; i++) {
+      const s = stat[i * 4 + 1];
+      let t;
+      if (nome === 'tempo') t = (D[i].y - 1971) / 55 * 0.8 + s * 0.2;
+      else if (nome === 'tipi') t = ORDINE_TIPI.indexOf(D[i].k) / 6 * 0.6 + s * 0.4;
+      else t = Math.min(1, Math.hypot(pos[i * 6 + 3], pos[i * 6 + 4]) / R) * 0.7 + s * 0.3;
+      stat[i * 4] = Math.min(1, t);
+    }
+  }
+
+  const raggioLente = () => (vista === 'wafer' ? Math.max(rett.w < 480 ? 54 : 60, Math.min(84, Math.min(rett.w, rett.h) * 0.125)) : vista === 'tipi' ? (rett.w < 480 ? 46 : 64) : 44);
+  function vai(nome, subito) {
+    if (N && !subito) fermaVolo();
+    dischiPrima = subito ? [] : dischi.map((d) => ({ ...d }));
+    vista = nome; lente.raggio = raggioLente();
+    if (!N) return;
+    disponi(nome); ritardi(nome);
+    if (subito || ridotto()) {
+      for (let i = 0; i < N; i++) for (let k = 0; k < 3; k++) pos[i * 6 + k] = pos[i * 6 + 3 + k];
+      volo = 1; dischiPrima = [];
+    } else { volo = 0; voloDa = performance.now(); voloDurata = 1900; }
+    tintaVerso = nome === 'tempo' || nome === 'efficienza' ? 1 : 0;
+    if (subito || ridotto()) tinta = tintaVerso;
+    lente.pronta = false;
+    carica(false); sporco = true;
+  }
+
+  // ---- proiezioni
+  function ruota(x, y) {                                // da piano a schermo, senza zoom
+    const a = assetto, vx = a[0] * x + a[3] * y, vy = a[1] * x + a[4] * y, vz = a[2] * x + a[5] * y;
+    const w = (DIST - vz) / DIST;
+    return [rett.x + rett.w / 2 + vx / w, rett.y + rett.h / 2 + vy / w];
+  }
+  function sulPiano(sx, sy) {                           // da schermo a piano
+    const a = assetto, x = (sx - rett.x - rett.w / 2), y = (sy - rett.y - rett.h / 2);
+    const m11 = a[0] + x / DIST * a[2], m12 = a[3] + x / DIST * a[5], m21 = a[1] + y / DIST * a[2], m22 = a[4] + y / DIST * a[5];
+    const det = m11 * m22 - m12 * m21 || 1e-6;
+    return [(x * m22 - m12 * y) / det, (m11 * y - x * m21) / det];
+  }
+  let zoomOra = { perno: [0, 0], centro: [0, 0], z: 1 };
+  function proietta(x, y) {
+    const [a, b] = ruota(x, y), { perno, centro, z } = zoomOra;
+    return [centro[0] + (a - perno[0]) * z, centro[1] + (b - perno[1]) * z];
+  }
+  function vicino(x, y, limite, soloAccese = true) {
+    let migliore = -1, d2 = limite * limite;
+    for (let i = 0; i < N; i++) {
+      if (soloAccese && accese && !accese[i]) continue;
+      const dx = pos[i * 6 + 3] - x, dy = pos[i * 6 + 4] - y, d = dx * dx + dy * dy;
+      if (d < d2) { d2 = d; migliore = i; }
+    }
+    return migliore;
+  }
+
+  function caricaTrama(trama) {
+    if (!gl) { tramaPiatta = trama; return; }
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tramaTex);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, trama);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+  }
+  // La via più dolce tra due inquadrature: si allarga, si sposta, si stringe (van Wijk e Nuij, 2003)
+  function percorso([x0, y0, w0], [x1, y1, w1]) {
+    const dx = x1 - x0, dy = y1 - y0, d2 = dx * dx + dy * dy, d = Math.sqrt(d2), rho = 1.3, rr = rho * rho;
+    if (d < 1e-6) return { lungo: 0, punto: () => [x1, y1, w1] };
+    const b0 = (w1 * w1 - w0 * w0 + rr * rr * d2) / (2 * w0 * rr * d), b1 = (w1 * w1 - w0 * w0 - rr * rr * d2) / (2 * w1 * rr * d);
+    const r0 = Math.log(Math.sqrt(b0 * b0 + 1) - b0), r1 = Math.log(Math.sqrt(b1 * b1 + 1) - b1), lungo = (r1 - r0) / rho;
+    return { lungo, punto: (t) => {
+      const s = t * lungo, u = w0 / (rr * d) * (Math.cosh(r0) * Math.tanh(rho * s + r0) - Math.sinh(r0));
+      return [x0 + u * dx, y0 + u * dy, w0 * Math.cosh(r0) / Math.cosh(rho * s + r0)];
+    } };
+  }
+
+  // ---- quadro
+  const verso = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
+  function disegna(ora) {
+    if (perso) return;
+    const dt = Math.min(0.05, (ora - ultimo) / 1000 || 0.016); ultimo = ora;
+    const fermo = ridotto(), T = fermo ? 6 : ora / 1000;
+
+    if (volo < 1) volo = Math.min(1, (ora - voloDa) / voloDurata);
+    if (volo >= 1 && dischiPrima.length) dischiPrima = [];
+    if (cambio < 1) cambio = Math.min(1, (ora - cambioDa) / (fermo ? 1 : 420));
+    if (comparsaDa >= 0 && comparsa < 1) comparsa = fermo ? 1 : Math.min(1, (ora - comparsaDa) / 2300);
+    tinta = fermo ? tintaVerso : verso(tinta, tintaVerso, 3.2, dt); if (Math.abs(tinta - tintaVerso) < 0.004) tinta = tintaVerso;
+    pochi = fermo ? pochiVerso : verso(pochi, pochiVerso, 7, dt); if (Math.abs(pochi - pochiVerso) < 0.004) pochi = pochiVerso;
+    if (fondo !== fondoVerso) {
+      const t = fermo ? 1 : Math.min(1, (ora - fondoDa) / fondoDurata);
+      fondo = fondoInizio + (fondoVerso - fondoInizio) * (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+      if (t >= 1) { fondo = fondoVerso; if (fondo === 0) aperto = -1; }
+    }
+    let tappa = null, velo = fondo;
+    if (viaggio) {
+      const t = Math.min(1, (ora - viaggio.da) / viaggio.ms);
+      tappa = viaggio.percorso(t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
+      velo = fondo * (1 - 0.55 * Math.sin(Math.PI * t));
+      if (viaggio.trama) {
+        mostra = Math.max(0, 1 - t / 0.17); corrente = Math.max(0, corrente - dt * 6);
+        if (t >= 0.17) { caricaTrama(viaggio.trama); viaggio.trama = null; aperto = viaggio.a; corrente = 0; }
+      } else mostra = Math.min(1, Math.max(0, (t - 0.7) / 0.2));
+      if (t >= 1) { viaggio = null; correnteDa = ora; }
+    } else if (aperto >= 0) {
+      mostra = Math.min(1, Math.max(0, (fondo - 0.55) / 0.3));
+      if (fondoVerso === 1 && fondo > 0.9 && correnteDa < 0) correnteDa = ora;
+      corrente = correnteDa < 0 || fondoVerso === 0 ? Math.max(0, corrente - dt * 3) : fermo ? 1 : Math.min(1, (ora - correnteDa) / 1500);
+    }
+
+    // l'assetto segue il puntatore; da solo oscilla piano, come un wafer tenuto in mano
+    const suPiano = vista === 'wafer' || vista === 'tipi' ? 1 : 0;
+    let ax = 0.1 * Math.sin(T * 0.31), ay = 0.12 * Math.cos(T * 0.23), fx = -0.62 * Math.cos(T * 0.19), fy = -0.55 + 0.25 * Math.sin(T * 0.27);
+    if (puntatore && !fermo) {
+      const nx = (puntatore.x - rett.x - rett.w / 2) / (rett.w / 2), ny = (puntatore.y - rett.y - rett.h / 2) / (rett.h / 2);
+      ax = -ny * 0.12; ay = nx * 0.14; fx = -nx * 0.75; fy = -ny * 0.75 - 0.12;
+    }
+    if (fermo || !gl) ax = ay = 0;
+    const calma = suPiano * (1 - Math.min(1, fondo * 2.4)) * (volo < 1 ? 0.6 : 1);
+    inclinazione.x = verso(inclinazione.x, ax * calma, 4.5, dt); inclinazione.y = verso(inclinazione.y, ay * calma, 4.5, dt);
+    if (fondo > 0.42) inclinazione.x = inclinazione.y = 0;
+    faro.x = verso(faro.x, fx, 3.5, dt); faro.y = verso(faro.y, fy, 3.5, dt);
+    const giraA = vista === 'wafer' && gl ? -0.17 * (1 - Math.min(1, fondo * 1.7)) : 0;
+    inclinazione.z = fondo > 0 ? giraA : verso(inclinazione.z, giraA, 2.6, dt);
+    if (fermo || !gl) { inclinazione.x = inclinazione.y = 0; inclinazione.z = giraA; faro.x = fx; faro.y = fy; }
+    const cx = Math.cos(inclinazione.x), sx = Math.sin(inclinazione.x), cy = Math.cos(inclinazione.y), sy = Math.sin(inclinazione.y);
+    const cz = Math.cos(inclinazione.z), sz = Math.sin(inclinazione.z);
+    // colonne di Ry·Rx·Rz
+    assetto = [cy * cz + sy * sx * sz, cx * sz, -sy * cz + cy * sx * sz, -cy * sz + sy * sx * cz, cx * cz, sy * sz + cy * sx * cz, sy * cx, -sx, cy * cx];
+
+    // zoom verso il chip aperto, oppure volo dall'uno all'altro
+    if (tappa) zoomOra = { perno: ruota(tappa[0], tappa[1]), centro: [bersaglio.x, bersaglio.y], z: Math.min(W, H) / tappa[2] };
+    else if (aperto >= 0 && fondo > 0) {
+      const p = ruota(pos[aperto * 6 + 3], pos[aperto * 6 + 4]);
+      zoomOra = { perno: p, centro: [p[0] + (bersaglio.x - p[0]) * fondo, p[1] + (bersaglio.y - p[1]) * fondo], z: Math.exp(fondo * Math.log(bersaglio.lato / pos[aperto * 6 + 5])) };
+    } else zoomOra = { perno: [0, 0], centro: [0, 0], z: 1 };
+
+    // la lente insegue il puntatore, altrimenti riposa sul processore scelto
+    const tranquilla = volo >= 0.999 && comparsa >= 0.98 && fondoVerso === 0 && fondo < 0.02 && lente.visibile;
+    let meta = null;
+    if (puntatore && tranquilla) meta = sulPiano(puntatore.x, puntatore.y);
+    else if (riposo >= 0) meta = [pos[riposo * 6 + 3], pos[riposo * 6 + 4]];
+    if (meta) {
+      if (!lente.pronta || fermo) { lente.x = meta[0]; lente.y = meta[1]; lente.pronta = true; }
+      const k = puntatore ? 22 : 8;
+      lente.x = verso(lente.x, meta[0], k, dt); lente.y = verso(lente.y, meta[1], k, dt);
+    }
+    lente.forza = fermo ? (meta && tranquilla ? 1 : 0) : verso(lente.forza, meta && tranquilla ? 1 : 0, 9, dt);
+    if (lente.forza < 0.01 && !(meta && tranquilla)) lente.forza = 0;
+    // vicino ai bordi si scosta quel tanto che basta per restare intera
+    const [mx, my] = proietta(lente.x, lente.y), orlo = lente.raggio + 4;
+    lente.cx = lente.x + Math.max(0, orlo - mx) - Math.max(0, mx + orlo - W);
+    lente.cy = lente.y + Math.max(0, orlo - my) - Math.max(0, my + orlo - H);
+
+    // ---- disegno
+    const ingrandisci = Math.max(1.01, (vista === 'wafer' || vista === 'tipi' ? (raggio < 220 ? 40 : 56) : 24) / latoDie);
+    const rLente = lente.raggio * lente.forza;
+    if (gl) disegnaGl(T, velo, ingrandisci, rLente); else disegnaPiatto(ingrandisci, rLente);
+    const cl = proietta(lente.cx, lente.cy);
+    suQuadro({ lente: { x: cl[0], y: cl[1], r: rLente, forza: lente.forza }, fondo, volo, comparsa, vista });
+  }
+
+  function disegnaGl(T, velo, ingrandisci, rLente) {
+    gl.viewport(0, 0, tela.width, tela.height);
+    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+    const comuni = (u) => {
+      gl.uniform2f(u.uTela, W, H); gl.uniform2f(u.uOrigine, rett.x + rett.w / 2, rett.y + rett.h / 2);
+      gl.uniform2f(u.uPerno, zoomOra.perno[0], zoomOra.perno[1]); gl.uniform2f(u.uCentro, zoomOra.centro[0], zoomOra.centro[1]);
+      gl.uniform1f(u.uZoom, zoomOra.z); gl.uniform1f(u.uDist, DIST); gl.uniform1f(u.uRaggio, raggio + (Math.max(raggio, bersaglio.lato * 0.8) - raggio) * fondo);
+      gl.uniformMatrix3fv(u.uAssetto, false, assetto);
+      gl.uniform3f(u.uFaro, faro.x, faro.y, faro.z);
+      gl.uniform4f(u.uLente, lente.cx, lente.cy, rLente, ingrandisci); gl.uniform2f(u.uMira, lente.x, lente.y);
+      gl.uniform1f(u.uFondo, velo);
+    };
+    const quadro = () => gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+    gl.useProgram(disco.p); gl.bindVertexArray(vaoDisco); comuni(disco.u);
+    gl.uniform1f(disco.u.uOmbra, 0.3);
+    if (fondo > 0) {
+      gl.uniform1i(disco.u.uPasso, 1);
+      gl.uniform4f(disco.u.uPieno, 0.066, 0.053, 0.09, Math.min(1, fondo * 1.7)); quadro();
+    }
+    gl.uniform1i(disco.u.uPasso, 0);
+    const mostraDisco = (d, alfa, k) => { if (alfa > 0.003) { gl.uniform4f(disco.u.uDisco, d.x, d.y, d.r * k, alfa); quadro(); } };
+    for (const d of dischiPrima) mostraDisco(d, 1 - Math.min(1, volo * 3.2), 1 - volo * 0.25);
+    const arriva = dischiPrima.length || volo < 1 ? Math.max(0, (volo - 0.32) / 0.5) : 1;
+    for (const d of dischi) mostraDisco(d, Math.min(1, arriva), 0.9 + 0.1 * Math.min(1, arriva));
+
+    if (N && comparsa > 0) {
+      gl.useProgram(die.p); gl.bindVertexArray(vaoDie); comuni(die.u);
+      const u = die.u;
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, spettroTex); gl.uniform1i(u.uSpettro, 0);
+      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tramaTex); gl.uniform1i(u.uTrama, 1);
+      gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, pellicolaTex); gl.uniform1i(u.uPellicola, 2); gl.activeTexture(gl.TEXTURE1);
+      gl.uniform1f(u.uVolo, volo); gl.uniform1f(u.uCambio, cambio); gl.uniform1f(u.uComparsa, comparsa);
+      gl.uniform1f(u.uTempo, T % 1000); gl.uniform1f(u.uPochi, pochi * (1 - tinta) * (1 - fondo)); gl.uniform1f(u.uTinta, tinta * (1 - fondo));
+      gl.uniform3fv(u.uTinte, tinte); gl.uniform1f(u.uMostra, mostra); gl.uniform1f(u.uCorrente, corrente);
+      gl.uniform1f(u.uGriglia, vista === 'wafer' || vista === 'tipi' ? 1 : 0); gl.uniform1f(u.uDensita, 0.86);
+      gl.uniform1i(u.uSopra, fondo > 0 ? -1 : sopra); gl.uniform1i(u.uAperto, aperto);
+      const centroLente = proietta(lente.cx, lente.cy);
+      gl.uniform2f(u.uLenteSchermo, centroLente[0], centroLente[1]);
+      for (let passo = 0; passo < 3; passo++) { gl.uniform1i(u.uPasso, passo); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, N); }
+      if (rLente > 2) {
+        gl.useProgram(disco.p); gl.bindVertexArray(vaoDisco); gl.uniform1i(disco.u.uPasso, 2); quadro();
+        gl.useProgram(die.p); gl.bindVertexArray(vaoDie); gl.uniform1i(u.uPasso, 3); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, N);
+      }
+    }
+    gl.bindVertexArray(null);
+  }
+
+  // ---- senza WebGL2: stesse posizioni e stessi colori, ma calcolati una volta per die sotto una luce ferma
+  let vivi = [], spenti = [], tramaPiatta = null;
+  const figurine = new Map();
+  const css = (c, k = 1) => `rgb(${c.map((v) => Math.round(255 * Math.min(1, v * k))).join()})`;
+  function coloraPiatto() {
+    const buio = [0.092, 0.075, 0.122], luce = [-0.4, -0.5, 1.15], unita = (v) => { const l = Math.hypot(...v); return v.map((q) => q / l); };
+    vivi = []; spenti = [];
+    for (let i = 0; i < N; i++) {
+      const x = pos[i * 6 + 3] / raggio, y = pos[i * 6 + 4] / raggio, seme = stat[i * 4 + 1], passo = 0.56 + (seme - 0.5) * 0.16;
+      const L = unita([luce[0] - x, luce[1] - y, luce[2]]), V = unita([-x, -y, 3]), a = L[0] + V[0], b = L[1] + V[1], n = (L[2] + V[2]) / Math.hypot(a, b, L[2] + V[2]);
+      const film = pellicola((spessore(Math.sqrt(stat[i * 4 + 3]), passo) + 38 * (seme - 0.5)) * (0.82 + 0.18 * n)), periodo = 900 + 1200 * passo;
+      const r1 = spettroDi(Math.abs(a) * periodo), r2 = spettroDi(Math.abs(b) * periodo), k1 = 0.03 + 0.97 * Math.exp(-b * b * 7), k2 = 0.03 + 0.97 * Math.exp(-a * a * 7);
+      const irid = [0, 1, 2].map((q) => 0.82 * (film[q] ** 1.2 * (0.25 + 0.66 * n ** 4) + 0.33 * (r1[q] * k1 + r2[q] * k2)));
+      vivi.push(css(irid.map((v, q) => buio[q] + v))); spenti.push(css(irid.map((v, q) => buio[q] * 1.5 + v * 0.11)));
+    }
+  }
+  function figurina(i) {                                // il die visto da vicino, disegnato quando serve
+    let f = figurine.get(i);
+    if (!f) { if (figurine.size > 500) figurine.clear(); f = document.createElement('canvas'); miniatura(f, D[i], 96); figurine.set(i, f); }
+    return f;
+  }
+  function disegnaPiatto(ingrandisci, rLente) {
+    const g = g2, z = zoomOra.z, ox = zoomOra.centro[0] + (rett.x + rett.w / 2 - zoomOra.perno[0]) * z, oy = zoomOra.centro[1] + (rett.y + rett.h / 2 - zoomOra.perno[1]) * z;
+    const suWafer = vista === 'wafer' || vista === 'tipi', limiti = (v) => Math.min(1, Math.max(0, v));
+    g.setTransform(tela.width / W, 0, 0, tela.height / H, 0, 0); g.globalAlpha = 1; g.clearRect(0, 0, W, H);
+    if (fondo > 0) { g.globalAlpha = limiti(fondo * 1.7); g.fillStyle = 'rgb(17,14,23)'; g.fillRect(0, 0, W, H); }
+    const arriva = dischiPrima.length || volo < 1 ? limiti((volo - 0.32) / 0.5) : 1;
+    for (const d of dischi) {
+      g.globalAlpha = arriva * (1 - fondo * 0.9); g.beginPath(); g.arc(ox + d.x * z, oy + d.y * z, d.r * z, 0, 7);
+      g.fillStyle = 'rgb(44,35,42)'; g.fill(); g.lineWidth = Math.max(1.5, d.r * 0.012); g.strokeStyle = 'rgb(214,184,120)'; g.stroke();
+    }
+    const tinte6 = [0, 1, 2, 3, 4, 5].map((q) => css([...tinte.slice(q * 3, q * 3 + 3)])), aTinta = tinta > 0.5;
+    for (const strato of [0, 1]) for (let i = 0; i < N; i++) {
+      const acceso = !accese || accese[i] ? 1 : 0; if (acceso !== strato) continue;
+      const c = limiti((comparsa * 1.25 - stat[i * 4 + 3]) / 0.25); if (c <= 0) continue;
+      const t = dolce(limiti(volo * 1.6 - stat[i * 4] * 0.6)), q = i * 6;
+      const l = (pos[q + 2] + (pos[q + 5] - pos[q + 2]) * t) * z, x = ox + (pos[q] + (pos[q + 3] - pos[q]) * t) * z, y = oy + (pos[q + 1] + (pos[q + 4] - pos[q + 1]) * t) * z;
+      if (x < -l || y < -l || x > W + l || y > H + l) continue;
+      g.globalAlpha = (aTinta && fondo === 0 ? (acceso ? 0.86 : 0.09) : 1) * c * (i === aperto ? 1 : 1 - (suWafer ? 0.76 : 1) * fondo);
+      if (l > 34 && !aTinta) g.drawImage(figurina(i), x - l / 2, y - l / 2, l, l);
+      else { g.fillStyle = aTinta ? tinte6[stat[i * 4 + 2] | 0] : acceso ? vivi[i] : spenti[i]; g.fillRect(x - l / 2, y - l / 2, l, l); }
+    }
+    if (aperto >= 0 && mostra > 0 && tramaPiatta) {
+      const l = pos[aperto * 6 + 5] * z; g.globalAlpha = mostra; g.imageSmoothingQuality = 'high';
+      g.drawImage(tramaPiatta, ox + pos[aperto * 6 + 3] * z - l / 2, oy + pos[aperto * 6 + 4] * z - l / 2, l, l);
+    }
+    g.globalAlpha = 1;
+    if (rLente > 2) {
+      const cx = ox + lente.cx, cy = oy + lente.cy;
+      g.save(); g.beginPath(); g.arc(cx, cy, rLente, 0, 7); g.clip(); g.fillStyle = 'rgb(22,18,29)'; g.fillRect(cx - rLente, cy - rLente, rLente * 2, rLente * 2);
+      for (let i = 0; i < N; i++) {
+        const dx = (pos[i * 6 + 3] - lente.x) * ingrandisci, dy = (pos[i * 6 + 4] - lente.y) * ingrandisci, l = pos[i * 6 + 5] * ingrandisci;
+        if (Math.max(Math.abs(dx), Math.abs(dy)) > rLente + l) continue;
+        g.globalAlpha = !accese || accese[i] ? 1 : 0.25; g.drawImage(figurina(i), cx + dx - l / 2, cy + dy - l / 2, l, l);
+        if (i === sopra) { g.globalAlpha = 1; g.lineWidth = 2; g.strokeStyle = 'rgb(255,247,219)'; g.strokeRect(cx + dx - l / 2, cy + dy - l / 2, l, l); }
+      }
+      g.restore();
+    }
+  }
+
+  // Quando serve un altro quadro: sempre se qualcosa si muove, altrimenti 30 volte al secondo per il riflesso
+  function inMoto() {
+    return volo < 1 || cambio < 1 || (comparsaDa >= 0 && comparsa < 1) || tinta !== tintaVerso || pochi !== pochiVerso || fondo !== fondoVerso ||
+      (aperto >= 0 && corrente < 1) || viaggio || puntatore;
+  }
+  let salto = false;
+  function ciclo(ora) {
+    requestAnimationFrame(ciclo);
+    if (!vivo || document.hidden) return;
+    if (ridotto()) { if (!sporco && !inMoto()) return; }
+    else if (!inMoto() && !sporco) { salto = !salto; if (salto) return; }
+    // se il computer fatica, meglio meno pixel che un movimento a scatti
+    const passato = ora - ultimo;
+    if (inMoto() && passato < 250 && comparsa > 0) lenti = passato > 42 ? lenti + 1 : Math.max(0, lenti - 2);
+    if (lenti > 14 && qualita > 0.5) { qualita = Math.max(0.5, qualita * 0.75); lenti = 0; ridimensiona(); }
+    sporco = false;
+    disegna(ora);
+  }
+  requestAnimationFrame(ciclo);
+  function ridimensiona() {
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    if (W * H * dpr * dpr > 6.5e6) dpr = Math.sqrt(6.5e6 / (W * H));
+    dpr *= qualita;
+    const pw = Math.round(W * dpr), ph = Math.round(H * dpr);
+    if (tela.width !== pw || tela.height !== ph) { tela.width = pw; tela.height = ph; }
+  }
+
+  // ---- comandi
+  return {
+    dati(dati) {
+      D = dati; N = D.length;
+      pos = new Float32Array(N * 6); stat = new Float32Array(N * 4); piante = new Float32Array(N * 4); luci = new Float32Array(N * 2).fill(1);
+      celle = celleWafer(D); tipi = celleTipi(D);
+      D.forEach((r, i) => {
+        stat[i * 4 + 1] = (semeDi(r.n) % 100000) / 100000;
+        stat[i * 4 + 2] = ORDINE_TIPI.indexOf(r.k) + 0.5;
+        stat[i * 4 + 3] = (i / N) * 0.999;
+        const meta = Math.max(1, Math.ceil(r.c / 2)), grafica = r.gpu ? 0.27 : 0;
+        const righe = Math.max(1, Math.round(Math.sqrt(meta / ((0.9 - grafica) / 0.36))));
+        piante.set([Math.max(1, Math.ceil(meta / righe)), righe, grafica, Math.min(0.3, 0.1 + 0.03 * Math.log2(1 + (r.l || 0.5)))], i * 4);
+      });
+      vai(vista, true); carica(true);
+    },
+    appari() { comparsa = 0; comparsaDa = performance.now(); sporco = true; },
+    misura() {
+      const box = tela.parentElement.getBoundingClientRect(), f = finestra.getBoundingClientRect();
+      W = box.width; H = box.height; ridimensiona();
+      rett = { x: f.left - box.left, y: f.top - box.top, w: f.width, h: f.height };
+      if (N) { vai(vista, true); disegna(performance.now()); }
+      sporco = true;
+    },
+    // La tela passa dalla sezione allo schermo intero e ritorno: si sposta solo l'origine
+    sposta(dx, dy, w, h) {
+      W = w; H = h; rett = { ...rett, x: rett.x + dx, y: rett.y + dy };
+      ridimensiona(); disegna(performance.now());
+    },
+    vista: (nome) => { if (nome !== vista) vai(nome, false); },
+    scala: () => scala,
+    evidenzia(maschera, quanti) {
+      for (let i = 0; i < N; i++) { luci[i * 2] += (luci[i * 2 + 1] - luci[i * 2]) * cambio; luci[i * 2 + 1] = !maschera || maschera[i] ? 1 : 0; }
+      accese = maschera; cambio = 0; cambioDa = performance.now(); pochiVerso = maschera && quanti <= 60 ? 1 : 0;
+      if (gl) { gl.bindBuffer(gl.ARRAY_BUFFER, bLuce); gl.bufferData(gl.ARRAY_BUFFER, luci, gl.DYNAMIC_DRAW); }
+      sporco = true;
+    },
+    tinte(colori) { colori.forEach((c, i) => tinte.set(c, i * 3)); sporco = true; },
+    punta(x, y) {                                       // restituisce il processore sotto il puntatore
+      if (x === null) { puntatore = null; sopra = -1; sporco = true; return -1; }
+      puntatore = { x, y };
+      if (!N || volo < 0.999) return -1;
+      const [a, b] = sulPiano(x, y);
+      sopra = vicino(a, b, Math.max(26, latoDie * 1.6));
+      return sopra;
+    },
+    riposa(i) { riposo = i; if (!puntatore) sopra = i; sporco = true; },
+    lenteVisibile(si) { lente.visibile = si; sporco = true; },
+    posizione(i) { const [x, y] = proietta(pos[i * 6 + 3], pos[i * 6 + 4]); return { x, y, lato: pos[i * 6 + 5] * zoomOra.z }; },
+    proietta,
+    apri(i, dove, daVicino) {                           // entra nel chip; se uno è già aperto ci si vola
+      const dentro = aperto >= 0 && fondo > 0.95 && fondoVerso === 1 && !ridotto();
+      const punti = Math.max(512, Math.min(1024, Math.round(dove.lato * dpr / qualita)));
+      const trama = gl ? dipingiPianta(D[i], pianta(D[i]), punti) : illumina(dipingiPianta(D[i], pianta(D[i]), Math.min(640, punti)), D[i]);
+      puntatore = null; sporco = true; bersaglio = dove; correnteDa = -1;
+      if (dentro) {
+        const K = Math.min(W, H), partenza = viaggio ? viaggio.a : aperto, z = dove.lato;
+        const punto = (q) => [pos[q * 6 + 3], pos[q * 6 + 4], K * pos[q * 6 + 5] / z];
+        const v = percorso(punto(partenza), punto(i));
+        viaggio = { a: i, trama, percorso: v.punto, da: performance.now(), ms: Math.min(1900, 750 + 170 * v.lungo) };
+        return;
+      }
+      viaggio = null; caricaTrama(trama); aperto = i; mostra = 0; corrente = 0;
+      fondoInizio = daVicino ? 0.35 : fondo; fondo = fondoInizio; fondoVerso = 1; fondoDa = performance.now(); fondoDurata = 1500;
+    },
+    ridisponi(dove) { bersaglio = dove; sporco = true; },
+    chiudi() { if (viaggio) { if (viaggio.trama) caricaTrama(viaggio.trama); aperto = viaggio.a; viaggio = null; } fondoInizio = fondo; fondoVerso = 0; fondoDa = performance.now(); fondoDurata = 1050; sporco = true; },
+    sottoZoom(x, y) {                                   // quale die c'è in un punto mentre si è dentro il wafer
+      if (vista !== 'wafer' && vista !== 'tipi') return -1;
+      const a = zoomOra.perno[0] + (x - zoomOra.centro[0]) / zoomOra.z, b = zoomOra.perno[1] + (y - zoomOra.centro[1]) / zoomOra.z;
+      const [px, py] = sulPiano(a, b); return vicino(px, py, latoDie * 0.62, false);
+    },
+    attivo(si) { vivo = si; if (si) sporco = true; },
+    ridisegna() { sporco = true; },
+  };
+}
+
+// Il sito: dati, ricerca, scheda breve, classifica, confronto e schermata del chip.
+
+const $ = (s) => document.querySelector(s);
+const el = (nome, attributi = {}, ...figli) => {
+  const n = document.createElement(nome);
+  for (const [k, v] of Object.entries(attributi)) {
+    if (v === undefined || v === null || v === false) continue;
+    if (k === 'class') n.className = v;
+    else if (k.startsWith('on')) n.addEventListener(k.slice(2), v);
+    else if (k === 'dati') Object.assign(n.dataset, v);
+    else n.setAttribute(k, v === true ? '' : v);
+  }
+  for (const f of figli.flat()) if (f !== null && f !== undefined && f !== false) n.append(f);
+  return n;
+};
+const numero = new Intl.NumberFormat('it-IT', { useGrouping: 'always', maximumFractionDigits: 2 });
+const unDecimale = new Intl.NumberFormat('it-IT', { useGrouping: 'always', maximumFractionDigits: 1 });
+const n0 = (x) => numero.format(Math.round(x));
+const limita = (x, a, b) => Math.min(b, Math.max(a, x));
+const menoMoto = matchMedia('(prefers-reduced-motion: reduce)');
+const ridotto = () => menoMoto.matches;
+const attesa = (ms) => new Promise((ok) => setTimeout(ok, ms));
+
+const COLORI = { g: '#d1003f', u: '#00719e', s: '#6a1bb0', altro: '#7a6420', forte: '#17120c' };
+const RIGHE_PAGINA = 50;
+const INIZIALE = 'AMD Ryzen 7 9800X3D';
+const TAPPE = ['Intel 4004', 'Intel Core 2 Duo E6600', INIZIALE];
+
+const stato = { q: '', tipo: '', marca: '', sistema: '', ordine: 'S', pagina: 0, peso: 70, vista: 'wafer', cpu: -1, aperta: -1, a: -1, b: -1 };
+let D = [], tutti = [], filtrati = [], perSlug = new Map(), perNome = new Map(), palco = null, tocco = matchMedia('(hover: none)').matches;
+let ordinati = { P: [], E: [], S: [] };
+
+// ---------------------------------------------------------------- dati
+const slug = (n) => n.toLowerCase().replace(/\+/g, '-plus').replace(/µ/g, 'u').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+const pulisci = (t) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/µ/g, 'u').replace(/[^a-z0-9+]+/g, ' ').trim();
+
+async function carica(avanza) {
+  const risposta = await fetch('processori.json');
+  if (!risposta.ok) throw new Error(`HTTP ${risposta.status}`);
+  let campi = null, resto = '';
+  const righe = [];
+  const leggi = (testo, fine) => {
+    const pezzi = (resto + testo).split('\n');
+    resto = fine ? '' : pezzi.pop();
+    for (const pezzo of pezzi) {
+      const p = pezzo.trim().replace(/,$/, '');
+      if (p.length < 3) continue;
+      const v = JSON.parse(p);
+      if (!campi) { campi = v; continue; }
+      const r = {};
+      for (let k = 0; k < campi.length; k++) r[campi[k]] = v[k];
+      righe.push(r);
+    }
+    avanza(righe.length);
+  };
+  if (risposta.body && window.TextDecoderStream) {
+    const lettore = risposta.body.pipeThrough(new TextDecoderStream()).getReader();
+    for (;;) { const { done, value } = await lettore.read(); leggi(value || '', done); if (done) break; }
+  } else leggi(await risposta.text(), true);
+  return righe;
+}
+
+// "core i7 14700k" → corei714700k, i714700k, 14700k: così si trova anche chi scrive tutto attaccato
+const attaccate = (parole) => parole.map((_, k) => parole.slice(k).join(''));
+function prepara() {
+  D.forEach((r, i) => {
+    r.i = i;
+    r.slug = slug(r.n);
+    r.p = limita(r.P, 0, 100); r.q = Math.sqrt(i / D.length);
+    perSlug.set(r.slug, i); perNome.set(r.n, i);
+    const vecchio = /(?:80|Am|Cx|Nx|i)([1-5]86)/.exec(r.n);           // chi cerca "486" vuole l'80486
+    const nome = pulisci(r.n), alias = pulisci(`${r.x || ''} ${r.d || ''} ${vecchio ? `${vecchio[1]} i${vecchio[1]}` : ''}`);
+    const contesto = pulisci([r.u, r.a, r.s, r.y, r.gpu, TIPI[r.k].parole, r.k2 && TIPI[r.k2].parole, FORMATI[r.f].parole, SISTEMI[r.o].nome].filter(Boolean).join(' '));
+    r.p1 = nome.split(' '); r.p2 = alias ? alias.split(' ') : []; r.p3 = contesto.split(' ');
+    r.j1 = attaccate(r.p1); r.j2 = attaccate(r.p2); r.j3 = attaccate(pulisci(r.u || '').split(' '));
+  });
+  tutti = D.map((r) => r.i);
+  ordinati.P = Float32Array.from(D, (r) => r.P).sort(); ordinati.E = Float32Array.from(D, (r) => r.E).sort();
+  pesa();
+}
+function pesa() {
+  const w = stato.peso / 100;
+  for (const r of D) r.S = r.p * w + r.E * (1 - w);
+  ordinati.S = Float32Array.from(D, (r) => r.S).sort();
+}
+// Quanti valori sono minori di x
+function sotto(v, x) { let a = 0, b = v.length; while (a < b) { const m = (a + b) >> 1; if (v[m] < x) a = m + 1; else b = m; } return a; }
+
+// ---------------------------------------------------------------- testi dai dati
+const marcaCorta = (r) => (r.n.startsWith(`${r.m} `) ? r.n.slice(r.m.length + 1) : r.n);
+const watt = (x) => numero.format(x);
+function testoCore(r) {
+  const n = contaCore(r), p = [];
+  if (n.E || n.L) {
+    if (n.P) p.push(`${n.P} grandi`);
+    if (n.E) p.push(`${n.E} efficienti`);
+    if (n.L) p.push(`${n.L} a basso consumo`);
+  }
+  return p.join(', ');
+}
+const quantiCore = (r) => `${r.c} core`;
+const quantiThread = (r) => (r.t && r.t !== r.c ? `${r.t} thread` : '');
+const anno = (r) => (r.yf ? `circa ${r.y}` : String(r.y));
+const tipoLungo = (r) => {
+  const t = TIPI[r.k].nome, f = FORMATI[r.f].nome;
+  return ['s', 't', 'e'].includes(r.k) ? t : `${t}, ${f}`;
+};
+function frequenza(r) {
+  const una = (g) => (g >= 1 ? `${numero.format(g)} GHz` : `${numero.format(g * 1000)} MHz`);
+  if (r.g && r.gt) return `${una(r.g)}, fino a ${una(r.gt)}`;
+  return r.g ? una(r.g) : r.gt ? `fino a ${una(r.gt)}` : '';
+}
+const circa = (si) => (si ? '≈ ' : '');
+const chiaveS = (s) => n0(s);
+
+// ---------------------------------------------------------------- ricerca
+const INUTILI = new Set(['cpu', 'processore', 'processori', 'chip', 'il', 'lo', 'la', 'di', 'da', 'del', 'con', 'per', 'e', 'socket', 'anno', 'un', 'mio', 'piu', 'migliore', 'migliori', 'top', 'in', 'con', 'tra', 'i', 'gli', 'le']);
+function interpreta(testo) {
+  const vincoli = [];
+  let t = ` ${pulisci(testo)} `.replace(/ ps ?([1-5]) /g, ' playstation $1 ');
+  t = t.replace(/ pentium ([23]) /g, (_, n) => ` pentium ${n === '2' ? 'ii' : 'iii'} `);
+  t = t.replace(/ (\d{1,3}) ?(core|cores|thread|threads|nm|watt|w)(?= )/g, (_, n, che) => {
+    n = +n;
+    vincoli.push(che.startsWith('core') ? (r) => r.c === n : che.startsWith('thread') ? (r) => r.t === n : che === 'nm' ? (r) => r.nm === `${n} nm` : (r) => Math.round(r.w) === n);
+    return ' ';
+  });
+  // "il più potente", "il più efficiente", "il più vecchio": cambia l'ordine, non il filtro
+  const ordine = / (potent|veloc|fort)\w* /.test(t) ? 'P' : / (efficien|parsimon)\w* /.test(t) ? 'E' : / (nuov|recent)\w* /.test(t) ? 'y' : / (vecchi|antic|storic)\w* /.test(t) ? 'v' : '';
+  if (ordine) t = t.replace(/ (potent|veloc|fort|efficien|parsimon|nuov|recent|vecchi|antic|storic)\w*(?= )/g, ' ');
+  const parole = t.split(' ').filter((p) => p && !INUTILI.has(p));
+  return { parole, vincoli, ordine, unito: parole.join(''), vuota: !parole.length && !vincoli.length && !ordine };
+}
+function valuta(r, q) {
+  for (const v of q.vincoli) if (!v(r)) return 0;
+  const inizia = (j) => j.some((x) => x.startsWith(q.unito));
+  const intero = q.unito.length < 3 ? 0 : inizia(r.j1) ? 1 : inizia(r.j2) ? 2 : q.parole.length > 1 && inizia(r.j3) ? 3 : 0;
+  let s = 1, persa = false, sigla = false;
+  for (const p of q.parole) {
+    let v = 0;
+    for (const w of r.p1) {
+      if (w === p) { v = 12; break; }
+      if (w.startsWith(p)) v = Math.max(v, p.length > 2 ? 8 : 5);
+      else if (p.length > 2 && w.includes(p)) v = Math.max(v, 4);
+    }
+    if (v && /\d/.test(p)) sigla = true;
+    if (v < 12) for (const w of r.p2) { if (w === p) v = 12; else if (w.startsWith(p)) v = Math.max(v, 5); }
+    if (v < 9) for (const w of r.p3) { if (w === p) v = Math.max(v, /\d/.test(p) && p.length > 2 ? 9 : 3); else if (v) continue; else if (p.length > 2 && w.startsWith(p)) v = Math.max(v, 2); }
+    if (!v) { if (intero) { s = 11; persa = true; break; } return 0; }
+    s += v;
+  }
+  if (intero === 3) return 40;                            // "zen 5", "raptor lake": conta l'architettura
+  if (intero && (persa || q.parole.length > 1)) s += intero === 1 ? 14 : 12;
+  if (r.j1.includes(q.unito)) s += 10;
+  return sigla ? s - r.p1.length * 0.3 : s;        // con una sigla vince il nome più corto, con una marca il più forte
+}
+function cerca(testo) {
+  const q = interpreta(testo);
+  if (q.vuota) return { indici: tutti, voti: null, vuota: true };
+  const voti = new Map();
+  for (const r of D) { const v = valuta(r, q); if (v > 0) voti.set(r.i, v); }
+  return { indici: [...voti.keys()], voti, vuota: false, parole: q.parole, ordine: q.ordine };
+}
+// Errori di battitura: la parola più vicina tra quelle dei nomi
+let vocabolario = null;
+function distanza(a, b, max) {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  let prima = null, riga = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const nuova = [i]; let minimo = i;
+    for (let j = 1; j <= b.length; j++) {
+      let v = Math.min(riga[j] + 1, nuova[j - 1] + 1, riga[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (prima && i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) v = Math.min(v, prima[j - 2] + 1);
+      nuova.push(v); if (v < minimo) minimo = v;
+    }
+    if (minimo > max) return max + 1;
+    prima = riga; riga = nuova;
+  }
+  return riga[b.length];
+}
+function correggi(testo) {
+  if (!vocabolario) {
+    vocabolario = new Map();
+    for (const r of D) for (const p of [...r.p1, ...r.p2]) if (p.length > 1) vocabolario.set(p, (vocabolario.get(p) || 0) + 1);
+  }
+  const staccata = testo.replace(/([a-z]{3,})(\d)/gi, '$1 $2');              // "ryzen5600x" → "ryzen 5600x"
+  if (staccata !== testo && cerca(staccata).indici.length) return staccata;
+  let cambiata = false;
+  const parole = interpreta(testo).parole.map((p) => {
+    if (vocabolario.has(p) || p.length < 4) return p;
+    const max = p.length < 5 ? 1 : 2;
+    let meglio = null, d0 = max + 1, f0 = 0;
+    for (const [v, f] of vocabolario) {
+      const d = distanza(p, v, max);
+      if (d < d0 || (d === d0 && d <= max && f > f0)) { meglio = v; d0 = d; f0 = f; }
+    }
+    if (!meglio) return p;
+    cambiata = true; return meglio;
+  });
+  return cambiata ? parole.join(' ') : null;
+}
+
+// Tutto ciò che è filtrato passa da qui: wafer, tendina, tasti dei tipi, classifica
+let trovati = { indici: [], voti: null, vuota: true }, corretta = null;
+function filtra({ pagina = 0, muovi = false } = {}) {
+  corretta = null;
+  trovati = cerca(stato.q);
+  if (!trovati.vuota && !trovati.indici.length) {
+    const nuova = correggi(stato.q);
+    if (nuova) { const altri = cerca(nuova); if (altri.indici.length) { trovati = altri; corretta = nuova; } }
+  }
+  const passa = (r, senza) => (senza === 'tipo' || !stato.tipo || r.k === stato.tipo) && (!stato.marca || r.m === stato.marca) && (!stato.sistema || SISTEMI[r.o].gruppo === stato.sistema);
+  filtrati = trovati.indici.filter((i) => passa(D[i]));
+  const perTipo = {}; for (const i of trovati.indici) if (passa(D[i], 'tipo')) perTipo[D[i].k] = (perTipo[D[i].k] || 0) + 1;
+  stato.pagina = pagina;
+  aggiornaTipi(perTipo);
+  if (palco) {
+    if (filtrati.length === D.length) palco.evidenzia(null, D.length);
+    else { const m = new Uint8Array(D.length); for (const i of filtrati) m[i] = 1; palco.evidenzia(m, filtrati.length); }
+    coloraPalco();
+  }
+  disegnaClassifica(muovi);
+}
+const migliori = (n) => {
+  const v = trovati.voti;
+  if (trovati.ordine) return filtrati.filter((i) => trovati.ordine === 'v' || !D[i].pf).sort((a, b) => VERSI[trovati.ordine](D[a], D[b])).slice(0, n);
+  return [...filtrati].sort((a, b) => (v ? v.get(b) - v.get(a) : 0) || D[a].pf - D[b].pf || D[b].S - D[a].S).slice(0, n);
+};
+
+// Dopo un filtro la lente non resta su un chip escluso: vola sul migliore di quelli rimasti
+function mostraMigliore() {
+  fermaTour();
+  if (filtrati.length && !filtrati.includes(stato.cpu)) scegli(migliori(1)[0]);
+}
+
+// ---------------------------------------------------------------- pezzi comuni
+function conta(nodo, a, { da = 0, ms = 900, testo = n0 } = {}) {
+  if (ridotto() || !document.hasFocus() && document.hidden) { nodo.textContent = testo(a); return; }
+  const t0 = performance.now(), giro = (nodo.giro = {});
+  const passo = (t) => {
+    if (nodo.giro !== giro) return;
+    const k = limita((t - t0) / ms, 0, 1), e = 1 - (1 - k) ** 4;
+    nodo.textContent = testo(da + (a - da) * e);
+    if (k < 1) requestAnimationFrame(passo);
+  };
+  passo(t0);
+}
+const mini = (r, lato, classe = 'mini') => { const c = el('canvas', { class: classe, 'aria-hidden': 'true' }); miniatura(c, r, lato); return c; };
+
+function voceElenco(r, id, parole) {
+  const nome = el('span', { class: 'v-nome' });
+  let resto = r.n;                                       // le parti cercate in evidenza
+  const trova = (parole || []).filter((p) => p.length > 1).map((p) => p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  if (trova.length) {
+    for (const pezzo of resto.split(new RegExp(`(${trova.join('|')})`, 'i'))) nome.append(trova.some((t) => new RegExp(`^${t}$`, 'i').test(pezzo)) ? el('b', {}, pezzo) : pezzo);
+  } else nome.textContent = resto;
+  const li = el('li', { role: 'option', id, 'aria-selected': 'false', dati: { i: r.i } }, mini(r, 40), el('span', { class: 'v-testo' }, nome,
+    el('span', { class: 'v-sotto' }, [anno(r), quantiCore(r), TIPI[r.k].nome].join(' · '))), el('span', { class: 'v-punti' }, circa(r.pf) + chiaveS(r.S)));
+  return li;
+}
+
+// Campo di ricerca con tendina, usato in alto e nel confronto
+function tendina({ campo, tenda, lista, cerca: trova, scelto, sopra = () => {}, primo = () => {}, chiusa = () => {} }) {
+  let attivo = -1, voci = [];
+  const segna = (k) => {
+    attivo = k;
+    [...lista.children].forEach((li, j) => li.setAttribute('aria-selected', String(j === k)));
+    if (k >= 0) { campo.setAttribute('aria-activedescendant', lista.children[k].id); lista.children[k].scrollIntoView({ block: 'nearest' }); sopra(voci[k]); }
+    else campo.removeAttribute('aria-activedescendant');
+  };
+  const apri = () => {
+    voci = trova(campo.value);
+    lista.replaceChildren(...voci.map((i, k) => voceElenco(D[i], `${lista.id}-${k}`, pulisci(corretta && campo.id === 'cerca' ? corretta : campo.value).split(' '))));
+    tenda.hidden = false; campo.setAttribute('aria-expanded', 'true'); segna(-1);
+    if (campo.value.trim() && voci.length) primo(voci[0]);
+  };
+  const chiudi = () => { if (tenda.hidden) return; tenda.hidden = true; campo.setAttribute('aria-expanded', 'false'); segna(-1); chiusa(); };
+  const prendi = (k) => { const i = voci[k]; if (i === undefined) return; chiudi(); scelto(i); };
+  campo.addEventListener('focus', () => D.length && apri());
+  campo.addEventListener('input', () => D.length && apri());
+  campo.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault(); if (tenda.hidden) apri();
+      const n = voci.length; if (n) segna(((attivo < 0 && e.key === 'ArrowUp' ? 0 : attivo) + (e.key === 'ArrowDown' ? 1 : -1) + n) % n);
+    } else if (e.key === 'Enter') { e.preventDefault(); if (tenda.hidden) apri(); prendi(attivo < 0 ? 0 : attivo); }
+    else if (e.key === 'Escape') { if (!tenda.hidden) { e.stopPropagation(); chiudi(); } }
+  });
+  lista.addEventListener('pointerdown', (e) => e.preventDefault());
+  lista.addEventListener('click', (e) => { const li = e.target.closest('li'); if (li) prendi([...lista.children].indexOf(li)); });
+  lista.addEventListener('pointermove', (e) => { const li = e.target.closest('li'); const k = li ? [...lista.children].indexOf(li) : -1; if (k >= 0 && k !== attivo && e.pointerType === 'mouse') segna(k); });
+  document.addEventListener('pointerdown', (e) => { if (!tenda.contains(e.target) && e.target !== campo) chiudi(); });
+  campo.addEventListener('blur', () => setTimeout(() => { if (!tenda.contains(document.activeElement) && document.activeElement !== campo) chiudi(); }, 0));
+  return { apri, chiudi };
+}
+
+// ---------------------------------------------------------------- scheda breve, sotto la lente
+let breveOra = -1;
+function mostraBreve(i) {
+  if (i < 0 || i === breveOra) return;
+  const prima = breveOra >= 0 ? D[breveOra] : null; breveOra = i;
+  const r = D[i], box = $('#breve');
+  const punti = [['Punteggio', r.S, prima && prima.S], ['Potenza', r.p, prima && prima.p], ['Efficienza', r.E, prima && prima.E]].map(([nome, v, da], k) => {
+    const n = el('b', {}, circa(k < 2 ? r.pf : r.wf || r.pf) + n0(v));
+    if (prima) conta(n, v, { da, ms: 420, testo: (x) => circa(k < 2 ? r.pf : r.wf || r.pf) + n0(x) });
+    return el('div', { class: k ? '' : 'b-primo' }, el('dt', {}, nome), el('dd', {}, n));
+  });
+  box.replaceChildren(
+    el('div', { class: 'b-capo' }, mini(r, 56), el('div', {}, el('h2', {}, r.n), el('p', {}, `${tipoLungo(r)}, ${anno(r)}`))),
+    el('dl', { class: 'b-punti' }, punti),
+    el('dl', { class: 'b-fatti' },
+      el('div', {}, el('dt', {}, 'Core'), el('dd', {}, [quantiCore(r), quantiThread(r)].filter(Boolean).join(', '))),
+      el('div', {}, el('dt', {}, 'Architettura'), el('dd', {}, architettura(r))),
+      el('div', { class: 'b-largo' }, el('dt', {}, 'Sistema consigliato'), el('dd', {}, SISTEMI[r.o].nome))),
+    el('a', { class: 'tasto', href: `#${r.slug}`, onclick: (e) => { e.preventDefault(); naviga(i); } }, 'Entra nel chip'));
+}
+const architettura = (r) => [r.a.replace(/ \((32|64) bit\)/, ''), r.u].filter((x, k, v) => x && v.indexOf(x) === k).join(', ');
+function scegli(i) { stato.cpu = i; if (palco) palco.riposa(i); mostraBreve(i); }
+
+// ---------------------------------------------------------------- palco: viste, assi, lente
+const DIDASCALIE = {
+  wafer: () => (tocco ? 'Al centro il 1971, sul bordo il 2026. Trascina la lente per esplorare, tocca per scegliere.' : 'Al centro il 1971, sul bordo il 2026. Esplora con la lente, clicca per entrare nel chip.'),
+  tempo: () => 'Ogni 10 punti la potenza raddoppia. Il primato è raddoppiato in media ogni due anni.',
+  efficienza: () => 'A destra i più potenti, in alto i più parsimoniosi. La linea unisce i chip con lo stesso punteggio.',
+  tipi: () => 'Un wafer per ogni uso: l’area dice quanti modelli ci sono.',
+};
+const NOTI = [['Intel 4004', 1], ['Intel 80386DX 16', 1], ['Intel Pentium 60', 1], ['Intel Pentium III 1.00 GHz', 1], ['Intel Core 2 Duo E6600', 1], ['AMD Ryzen Threadripper PRO 9995WX', -1]];
+
+function aggiornaTipi(conteggi) {
+  const box = $('#tipi');
+  if (!box.children.length) {
+    for (const k of ORDINE_TIPI) box.append(el('button', { type: 'button', 'aria-pressed': 'false', dati: { k }, onclick: () => { stato.tipo = stato.tipo === k ? '' : k; filtra(); mostraMigliore(); } },
+      el('i', { style: `background:${COLORI[k] || COLORI.altro}` }), el('span', {}, TIPI[k].corto || TIPI[k].nome), el('small', {})));
+  }
+  for (const b of box.children) {
+    const k = b.dataset.k;
+    b.setAttribute('aria-pressed', String(stato.tipo === k));
+    b.querySelector('small').textContent = n0(conteggi[k] || 0);
+    b.classList.toggle('spento', !conteggi[k]);
+  }
+}
+const rgb = (e) => [1, 3, 5].map((k) => parseInt(e.slice(k, k + 2), 16) / 255);
+function coloraPalco() {
+  palco.tinte(ORDINE_TIPI.map((k) => rgb(COLORI[k] || (stato.tipo === k ? COLORI.forte : COLORI.altro))));
+}
+
+function etichetta(testo, x, y, classe) { return el('span', { class: classe, style: `left:${x.toFixed(1)}px;top:${y.toFixed(1)}px` }, testo); }
+let anniSulWafer = [], noteSulGrafico = [];
+function disegnaAssi() {
+  const sotto_ = $('#assi'), sopra_ = $('#assi-sopra'), s = palco.scala();
+  sotto_.replaceChildren(); sopra_.replaceChildren(); anniSulWafer = []; noteSulGrafico = [];
+  if (!s) return;
+  const f = $('#finestra').getBoundingClientRect(), p = $('#palco').getBoundingClientRect();
+  const ox = f.left - p.left + f.width / 2, oy = f.top - p.top + f.height / 2;
+  const linea = (x1, y1, x2, y2, c = 'griglia') => el('i', { class: c, style: `left:${ox + Math.min(x1, x2)}px;top:${oy + Math.min(y1, y2)}px;width:${Math.max(1, Math.abs(x2 - x1))}px;height:${Math.max(1, Math.abs(y2 - y1))}px` });
+  if (s.nome === 'wafer') {
+    const voci = f.width < 420 ? [2005, 2015, 2025] : [2000, 2005, 2010, 2015, 2020, 2025];
+    anniSulWafer = voci.filter((a) => s.anni.has(a)).map((a) => {
+      const n = el('span', { class: 'anno' }, String(a)); sopra_.append(n);
+      const r = s.anni.get(a)[0] * s.passo, g = -0.62; return { n, x: r * Math.cos(g), y: r * Math.sin(g) };
+    });
+    mettiAnni();
+  } else if (s.nome === 'tipi') {
+    for (const g of s.gruppi) sopra_.append(el('span', { class: 'gruppo', style: `left:${ox + g.x}px;top:${oy + g.y + 12}px` }, el('b', {}, f.width < 560 && TIPI[g.k].corto || TIPI[g.k].nome), n0(D.filter((r) => r.k === g.k).length)));
+  } else if (s.nome === 'tempo') {
+    const passo = s.pw < 480 ? 20 : 10;
+    for (let a = 1980; a <= 2020; a += passo) { sotto_.append(linea(s.xDi(a), s.py, s.xDi(a), s.py + s.ph)); sopra_.append(etichetta(String(a), ox + s.xDi(a), oy + s.py + s.ph + 8, 'asse-x')); }
+    for (const v of [-150, -100, -50, 0, 50, 100]) { sotto_.append(linea(s.px, s.yDi(v), s.px + s.pw, s.yDi(v))); sopra_.append(etichetta(String(v).replace('-', '−'), ox + s.px - 8, oy + s.yDi(v), 'asse-y')); }
+    sopra_.append(etichetta('Potenza', ox + s.px + 6, oy + s.py - 2, 'asse-nome'));
+    if (s.pw > 480) for (const [n, lato] of NOTI) {
+      const r = D[perNome.get(n)]; if (!r) continue;
+      const x = ox + s.xDi(r.y + 0.5), y = oy + s.yDi(r.P);
+      const nota = el('span', { class: `noto ${lato < 0 ? 'a-sinistra' : ''}`, style: `left:${x}px;top:${y}px` }, el('i'), marcaCorta(r).replace(/ (16|60|1\.00 GHz)$/, ''));
+      sopra_.append(nota); noteSulGrafico.push({ n: nota, x, y, da: lato < 0 ? x - 12 - nota.offsetWidth : x - 6, a: lato < 0 ? x + 6 : x + 12 + nota.offsetWidth });
+    }
+  } else {
+    for (const v of [0, 25, 50, 75, 100]) {
+      sotto_.append(linea(s.xDi(v), s.py, s.xDi(v), s.py + s.ph), linea(s.px, s.yDi(v), s.px + s.pw, s.yDi(v)));
+      sopra_.append(etichetta(String(v), ox + s.xDi(v), oy + s.py + s.ph + 14, 'asse-x'), etichetta(String(v), ox + s.px - 8, oy + s.yDi(v), 'asse-y'));
+    }
+    sopra_.append(etichetta('Efficienza', ox + s.px + 6, oy + s.py + 4, 'asse-nome'), etichetta('Potenza', ox + s.px + s.pw, oy + s.py + s.ph + 32, 'asse-nome a-destra'));
+    const w = stato.peso / 100, S0 = 70, punti = [];
+    for (let x = 0; x <= 100; x++) { const e = w < 1 ? (S0 - w * x) / (1 - w) : NaN; if (e >= 0 && e <= 100) punti.push([x, e]); }
+    if (w === 1) punti.push([S0, 0], [S0, 100]); else if (punti.length < 2) { punti.length = 0; punti.push([(S0 - (1 - w) * 100) / w, 100], [Math.min(100, S0 / w), 0]); }
+    const a = punti[0], b = punti[punti.length - 1], ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg'), l = document.createElementNS(ns, 'path');
+    svg.setAttribute('class', 'iso'); l.setAttribute('d', `M${ox + s.xDi(a[0])} ${oy + s.yDi(a[1])}L${ox + s.xDi(b[0])} ${oy + s.yDi(b[1])}`); svg.append(l); sotto_.append(svg);
+    sopra_.append(etichetta('Punteggio 70', ox + s.xDi(a[0]) + 8, oy + s.yDi(a[1]) + 14, 'asse-nota'));
+  }
+}
+function cambiaVista(nome) {
+  if (stato.vista === nome) return;
+  stato.vista = nome;
+  for (const b of $('#viste').children) b.setAttribute('aria-pressed', String(b.dataset.vista === nome));
+  $('#didascalia').textContent = DIDASCALIE[nome]();
+  $('#palco').classList.add('in-volo'); $('.scena').dataset.vista = nome;
+  if (palco) { palco.vista(nome); coloraPalco(); disegnaAssi(); }
+  setTimeout(() => $('#palco').classList.remove('in-volo'), ridotto() ? 0 : 1500);
+}
+
+// Lente, filo e anni seguono il disegno quadro per quadro
+let ultimaLente = '', nomeLente = -1;
+let lenteOra = null, targa = null;                      // dove stanno la lente e il nome sotto di lei
+function mettiAnni() {
+  const l = lenteOra && lenteOra.forza > 0.3 ? lenteOra : null;
+  for (const a of anniSulWafer) {                        // un anno si nasconde se la lente o il nome lo coprono
+    const [x, y] = palco.proietta(a.x, a.y); a.n.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`;
+    a.n.classList.toggle('coperto', !!l && (Math.hypot(x - l.x, y - l.y) < l.r + 26 || !!targa && x > targa.x - 26 && x < targa.x + targa.w + 26 && y > targa.y - 14 && y < targa.y + 44));
+  }
+}
+function suQuadro({ lente, fondo, comparsa }) {
+  const box = $('#lente'), nome = $('#lente-nome'), filo = $('#filo');
+  lenteOra = lente; mettiAnni();
+  for (const v of noteSulGrafico) v.n.classList.toggle('coperto', lente.forza > 0.3 && Math.abs(v.y - lente.y - 14) < lente.r + 26 && v.a > lente.x - lente.r - 30 && v.da < lente.x + lente.r + 30);
+  $('#assi-sopra').style.opacity = String(limita((comparsa - 0.85) * 7, 0, 1) * (1 - limita(fondo * 5, 0, 1)));
+  const chiave = `${lente.x.toFixed(1)}|${lente.y.toFixed(1)}|${lente.r.toFixed(1)}`;
+  if (chiave === ultimaLente && nomeLente === breveOra) return;
+  ultimaLente = chiave;
+  const c = $('#palco').getBoundingClientRect();
+  box.style.transform = `translate(${lente.x - lente.r}px,${lente.y - lente.r}px)`;
+  box.style.width = box.style.height = `${lente.r * 2}px`; box.style.opacity = nome.style.opacity = filo.style.opacity = String(limita(lente.forza * 1.6 - 0.6, 0, 1));
+  if (breveOra >= 0 && nomeLente !== breveOra) { nomeLente = breveOra; nome.textContent = `${marcaCorta(D[breveOra])}, ${D[breveOra].y}`; }
+  const largo = nome.offsetWidth, sopraLente = lente.y + lente.r + 42 > $('#viste').getBoundingClientRect().top - c.top;
+  const b = $('#breve').getBoundingClientRect(), accanto = b.right - c.left < c.width * 0.6, aLato = b.right - c.left < lente.x - lente.r;
+  targa = { x: limita(lente.x - largo / 2, accanto ? b.right - c.left + 10 : 8, c.width - largo - 8), y: sopraLente ? lente.y - lente.r - 38 : lente.y + lente.r + 8, w: largo };
+  nome.style.transform = `translate(${targa.x}px,${targa.y}px)`;
+  let d = '';                                            // su schermi stretti la scheda sta sotto: basta il nome vicino alla lente
+  if (aLato) {
+    const x0 = b.right - c.left, y0 = b.top - c.top + 28, x1 = Math.min(x0 + 34, lente.x - lente.r - 8);
+    const g = Math.atan2(y0 - lente.y, x1 - lente.x);
+    d = `M${x0} ${y0}H${x1.toFixed(1)}L${(lente.x + Math.cos(g) * lente.r).toFixed(1)} ${(lente.y + Math.sin(g) * lente.r).toFixed(1)}`;
+  }
+  for (const p of filo.children) p.setAttribute('d', d);
+}
+
+function ascoltaPalco() {
+  const tela = $('#tela'), qui = (e) => { const c = tela.getBoundingClientRect(); return [e.clientX - c.left, e.clientY - c.top]; };
+  let giu = null;
+  const lascia = () => { palco.punta(null); mostraBreve(stato.cpu); };
+  tela.addEventListener('pointermove', (e) => {
+    fermaTour();
+    if (stato.aperta >= 0) return;
+    const [x, y] = qui(e);
+    if (e.pointerType !== 'mouse') { if (!giu) return; const i = palco.punta(x, y - 64); if (i >= 0) { giu.i = i; giu.mosso = true; mostraBreve(i); } return; }
+    const i = palco.punta(x, y);
+    if (i >= 0) mostraBreve(i); else palco.punta(null);
+    tela.style.cursor = i >= 0 ? 'pointer' : '';
+  });
+  tela.addEventListener('pointerleave', lascia);
+  tela.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') giu = { i: -1, mosso: false }; });
+  tela.addEventListener('pointercancel', () => { giu = null; lascia(); });
+  tela.addEventListener('pointerup', (e) => {
+    if (e.pointerType === 'mouse' || !giu) return;
+    fermaTour();
+    const [x, y] = qui(e), i = giu.mosso ? giu.i : palco.punta(x, y); giu = null;
+    if (i >= 0) scegli(i); lascia();
+  });
+  tela.addEventListener('click', (e) => { if (e.pointerType && e.pointerType !== 'mouse') return; const i = palco.punta(...qui(e)); if (i >= 0) naviga(i); });
+}
+
+// ---------------------------------------------------------------- classifica
+const VERSI = {
+  S: (a, b) => b.S - a.S, P: (a, b) => b.P - a.P, E: (a, b) => b.E - a.E || b.S - a.S, s: (a, b) => (b.s1c ?? -99) - (a.s1c ?? -99),
+  y: (a, b) => b.y - a.y || b.S - a.S, v: (a, b) => a.y - b.y || a.i - b.i, c: (a, b) => b.c - a.c || b.S - a.S, n: (a, b) => a.n.localeCompare(b.n, 'it', { numeric: true }),
+};
+let conStime = false, listaOrdinata = [];
+function barra(v, stima, nome) {
+  return el('span', { class: 'barra' }, el('i', { style: `--v:${limita(v, 0, 100) / 100}` }), el('b', {}, circa(stima) + n0(limita(v, 0, 100))), el('span', { class: 'nascosto' }, ` su 100, ${nome}`));
+}
+function disegnaClassifica(muovi) {
+  const filtroAttivo = !trovati.vuota || stato.marca || stato.sistema;
+  const senzaStime = !conStime && !filtroAttivo && 'SPE'.includes(stato.ordine);
+  listaOrdinata = filtrati.map((i) => D[i]).filter((r) => (!senzaStime || !r.pf) && (stato.ordine !== 's' || r.s1c !== null)).sort((a, b) => VERSI[stato.ordine](a, b) || a.pf - b.pf || b.y - a.y);
+  const n = listaOrdinata.length, pagine = Math.max(1, Math.ceil(n / RIGHE_PAGINA));
+  stato.pagina = limita(stato.pagina, 0, pagine - 1);
+  const da = stato.pagina * RIGHE_PAGINA, corpo = $('#righe');
+  const inVista = corpo.getBoundingClientRect().top < innerHeight && corpo.getBoundingClientRect().bottom > 0;
+  const prima = muovi && inVista && !ridotto() ? new Map([...corpo.children].map((t) => [t.dataset.i, t.getBoundingClientRect().top])) : null;
+  const vecchie = new Map([...corpo.children].map((t) => [t.dataset.i, t]));
+  corpo.replaceChildren(...listaOrdinata.slice(da, da + RIGHE_PAGINA).map((r, k) => {
+    let t = vecchie.get(String(r.i));
+    if (!t) {
+      t = el('tr', { dati: { i: r.i } },
+        el('td', { class: 't-num' }), el('td', { class: 't-mini' }, mini(r, 44)),
+        el('th', { scope: 'row', class: 't-nome' }, el('a', { href: `#${r.slug}`, onclick: (e) => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); naviga(r.i); } }, r.n), el('span', { class: 'solo-stretto' }, `${quantiCore(r)}, ${anno(r)}`), el('span', {}, `${TIPI[r.k].nome} · ${SISTEMI[r.o].nome}`)),
+        el('td', { class: 't-core' }, el('b', {}, String(r.c)), el('span', {}, quantiThread(r) || 'core')),
+        el('td', { class: 't-anno' }, (r.yf ? '≈ ' : '') + r.y),
+        el('td', { class: 't-barra' }, barra(r.P, r.pf, 'potenza')), el('td', { class: 't-barra' }, barra(r.E, r.wf || r.pf, 'efficienza')),
+        el('td', { class: 't-punti' }));
+    }
+    t.children[0].textContent = n0(da + k + 1);
+    t.lastChild.textContent = circa(r.pf) + n0(r.S);
+    return t;
+  }));
+  if (!n) corpo.append(el('tr', { class: 'vuoto' }, el('td', { colspan: '8' }, 'Nessun processore con questi filtri. Prova a toglierne uno.')));
+  if (prima) for (const t of corpo.children) {
+    const y = prima.get(t.dataset.i);
+    if (y === undefined) t.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420 });
+    else { const dy = y - t.getBoundingClientRect().top; if (Math.abs(dy) > 1) t.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 620, easing: 'cubic-bezier(.2,.8,.2,1)' }); }
+  }
+  // riga di stato e filtri attivi
+  const stime = senzaStime ? filtrati.filter((i) => D[i].pf).length : 0;
+  $('#conteggio').replaceChildren(`${n0(n)} ${n === 1 ? 'processore' : 'processori'}${senzaStime ? ' con potenza misurata' : ''}`);
+  if (stime || (conStime && !filtroAttivo && 'SPE'.includes(stato.ordine))) $('#conteggio').append(' ', el('button', { type: 'button', class: 'legame', onclick: () => { conStime = !conStime; disegnaClassifica(true); } }, conStime ? 'Togli le stime' : `Aggiungi ${n0(stime)} stimati`));
+  const togli = (testo, fa) => el('button', { type: 'button', onclick: fa, 'aria-label': `Togli il filtro ${testo}` }, testo, el('span', { 'aria-hidden': 'true' }, '×'));
+  $('#attivi').replaceChildren(...[
+    stato.q.trim() && togli(`“${stato.q.trim()}”`, () => { stato.q = $('#cerca').value = ''; $('#svuota').hidden = true; filtra(); }),
+    stato.tipo && togli(TIPI[stato.tipo].nome, () => { stato.tipo = ''; filtra(); }),
+    stato.marca && togli(stato.marca, () => { stato.marca = ''; filtra(); }),
+    stato.sistema && togli(stato.sistema, () => { stato.sistema = ''; filtra(); }),
+  ].filter(Boolean));
+  $('#f-tipo').value = stato.tipo; $('#f-marca').value = stato.marca; $('#f-sistema').value = stato.sistema; $('#f-ordine').value = stato.ordine;
+  // pagine
+  const vai = (p) => { stato.pagina = p; disegnaClassifica(false); $('#classifica').scrollIntoView({ behavior: ridotto() ? 'auto' : 'smooth' }); };
+  const nav = $('#pagine'); nav.replaceChildren(); nav.hidden = pagine < 2;
+  if (pagine > 1) nav.append(
+    el('button', { type: 'button', disabled: stato.pagina === 0, onclick: () => vai(stato.pagina - 1) }, 'Indietro'),
+    el('span', {}, `Pagina ${n0(stato.pagina + 1)} di ${n0(pagine)}`),
+    el('button', { type: 'button', disabled: stato.pagina === pagine - 1, onclick: () => vai(stato.pagina + 1) }, 'Avanti'));
+}
+function riempiFiltri() {
+  const conta_ = (f) => { const m = new Map(); for (const r of D) m.set(f(r), (m.get(f(r)) || 0) + 1); return [...m].sort((a, b) => b[1] - a[1]); };
+  const metti = (sel, vuota, voci) => sel.replaceChildren(el('option', { value: '' }, vuota), ...voci.map(([v, t]) => el('option', { value: v }, t)));
+  metti($('#f-tipo'), 'Tutti', ORDINE_TIPI.map((k) => [k, TIPI[k].nome]));
+  metti($('#f-marca'), 'Tutte', conta_((r) => r.m).map(([v, n]) => [v, `${v} (${n0(n)})`]));
+  metti($('#f-sistema'), 'Tutti', conta_((r) => SISTEMI[r.o].gruppo).map(([v, n]) => [v, `${v} (${n0(n)})`]));
+  for (const [id, campo] of [['#f-tipo', 'tipo'], ['#f-marca', 'marca'], ['#f-sistema', 'sistema']]) $(id).addEventListener('change', (e) => { stato[campo] = e.target.value; filtra(); mostraMigliore(); });
+  $('#f-ordine').addEventListener('change', (e) => { stato.ordine = e.target.value; stato.pagina = 0; disegnaClassifica(true); });
+  const peso = $('#peso'); let prossimo = 0;
+  peso.addEventListener('input', () => {
+    stato.peso = +peso.value; stato.pagina = 0; scriviPeso();
+    cancelAnimationFrame(prossimo); prossimo = requestAnimationFrame(() => { pesa(); disegnaClassifica(true); disegnaConfronto(); breveOra = -1; mostraBreve(stato.cpu); if (palco && stato.vista === 'efficienza') disegnaAssi(); });
+  });
+}
+function scriviPeso() {
+  const p = stato.peso; $('#peso').value = p; $('#peso').style.setProperty('--v', p / 100);
+  $('#peso-testo').textContent = p === 100 ? 'Solo potenza' : p === 0 ? 'Solo efficienza' : `${p}% potenza, ${100 - p}% efficienza`;
+}
+
+// ---------------------------------------------------------------- schermata del chip
+const dialogo = $('#scheda');
+let dopoChiusura = null, apertaDa = 0;
+function naviga(i) {
+  try { history[stato.aperta >= 0 ? 'replaceState' : 'pushState']({ scheda: true }, '', `#${D[i].slug}`); } catch { location.hash = D[i].slug; }
+  apri(i);
+}
+function bersaglio() {
+  const c = $('#s-chip').getBoundingClientRect(), largo = c.width > 640;
+  if (largo) return { x: c.left + c.width / 2, y: c.top + c.height / 2 - 8, lato: Math.min(c.width * 0.6, c.height * 0.66, 640) };
+  const sopra = 36, sotto = 74, alto = c.height - sopra - sotto;      // posto per la nota e per tre righe di nomi
+  return { x: c.left + c.width / 2, y: c.top + sopra + alto / 2, lato: Math.min(c.width * 0.74, alto) };
+}
+function apri(i) {
+  fermaTour();
+  const gia = stato.aperta >= 0;
+  stato.aperta = i; apertaDa = performance.now(); scegli(i);
+  riempiScheda(D[i], gia);
+  if (!gia) {
+    clearTimeout(dopoChiusura);
+    const s = $('.scena').getBoundingClientRect(), inVista = s.bottom > innerHeight * 0.4;
+    document.documentElement.classList.add('bloccata');
+    dialogo.classList.remove('esce'); dialogo.showModal(); dialogo.scrollTo(0, 0); $('#s-pannello').scrollTop = 0;
+    if (palco) {
+      const box = $('#palco'), f = $('#finestra').getBoundingClientRect();
+      if (!box.classList.contains('pieno')) {
+        box.classList.add('pieno'); box.classList.toggle('sfuma', !inVista);
+        palco.sposta(s.left, inVista ? s.top : s.top + innerHeight / 2 - (f.top + f.height / 2), innerWidth, innerHeight);
+      }
+      palco.lenteVisibile(false); palco.punta(null);
+      palco.apri(i, bersaglio(), !inVista);
+    }
+  } else if (palco) palco.apri(i, bersaglio(), false);
+  disegnaFili(D[i]);
+}
+function chiudi() {
+  if (stato.aperta < 0) return;
+  stato.aperta = -1; dialogo.classList.add('esce'); $('#s-etichette').replaceChildren(); $('#s-fili').replaceChildren();
+  if (palco) palco.chiudi();
+  const box = $('#palco'), tempo = ridotto() ? 0 : 1060;
+  if (box.classList.contains('sfuma')) box.classList.add('via');
+  setTimeout(() => { if (stato.aperta < 0) dialogo.close(); }, ridotto() ? 0 : 380);
+  dopoChiusura = setTimeout(() => {
+    box.classList.remove('pieno', 'sfuma', 'via'); document.documentElement.classList.remove('bloccata');
+    if (palco) { palco.lenteVisibile(true); palco.misura(); disegnaAssi(); }
+  }, tempo);
+}
+function esci() {
+  if (history.state && history.state.scheda) { try { history.back(); return; } catch { /* si chiude qui sotto */ } }
+  try { history.replaceState(null, '', location.pathname + location.search); } catch { location.hash = ''; }
+  chiudi();
+}
+function vicinoDi(i, passo) {                            // il precedente e il successivo nell'ordine della classifica
+  const lista = listaOrdinata.length > 1 && listaOrdinata.includes(D[i]) ? listaOrdinata : D;
+  const k = lista.indexOf(D[i]); return lista[(k + passo + lista.length) % lista.length].i;
+}
+
+function fatti(r) {
+  const n = testoCore(r);
+  return [
+    ['Core', `${quantiCore(r)}${quantiThread(r) ? `, ${quantiThread(r)}` : ''}`, n],
+    ['Anno di uscita', anno(r), r.yf ? 'data indicativa' : ''],
+    ['Architettura', r.a, r.u],
+    ['Tipo', tipoLungo(r), r.k2 ? `adatto anche a: ${TIPI[r.k2].nome.toLowerCase()}` : ''],
+    ['Frequenza', frequenza(r), ''],
+    ['Consumo (TDP)', r.w ? `${circa(r.wf)}${watt(r.w)} W` : '', [r.wf ? 'valore stimato' : '', r.wt ? `fino a ${watt(r.wt)} W sotto sforzo` : ''].filter(Boolean).join(', ')],
+    ['Processo produttivo', r.nm || '', ''],
+    ['Cache', r.l ? `${numero.format(r.l)} MB` : '', ''],
+    ['Socket', r.s || '', ''],
+    ['Grafica integrata', r.gpu || '', ''],
+    ['Montato su', r.d || '', ''],
+  ].filter(([, v]) => v);
+}
+function notaWindows(r) {
+  if (!r.a.startsWith('x86') && !r.o.startsWith('woa')) return null;
+  if (r.k === 's' || SISTEMI[r.o].gruppo === 'Sistemi storici' || r.o === 'console') return null;
+  return r.w11 === 1 ? 'È negli elenchi Microsoft dei processori supportati da Windows 11.' : r.w11 === 2 ? 'Non compare negli elenchi Microsoft consultati, ma ha i requisiti di Windows 11.' : 'Non è tra i processori supportati da Windows 11.';
+}
+function riempiScheda(r, muovi) {
+  const so = SISTEMI[r.o], corpo = $('#s-corpo');
+  // "più potente dell'81%", "più potente dell'8%", "più potente del 72%"
+  const quota = (v, x, piu, primo, ultimo) => {
+    const p = Math.round(sotto(v, x) / D.length * 100);
+    return x >= v[v.length - 1] ? primo : p < 1 ? ultimo : p > 99 ? `${piu} di quasi tutti i processori in archivio` : `${piu} ${/^(8|11$)/.test(p) ? 'dell’' : 'del '}${p}% dei processori in archivio`;
+  };
+  const metrica = (nome, v, frase, stima) => {
+    const num = el('b', {}, '0'); setTimeout(() => conta(num, v, { ms: 1300, testo: (x) => circa(stima) + n0(x) }), ridotto() ? 0 : muovi ? 200 : 900);
+    return el('div', { class: 'm-voce' }, el('div', { class: 'm-capo' }, el('h3', {}, nome), num), el('span', { class: 'm-barra' }, el('i', { style: `--v:${v / 100}` })), el('p', {}, frase));
+  };
+  const punti = el('b', { class: 'm-grande' }, '0');
+  setTimeout(() => conta(punti, r.S, { ms: 1500, testo: (x) => circa(r.pf) + n0(x) }), ridotto() ? 0 : muovi ? 200 : 900);
+  const posto = D.length - sotto(ordinati.S, r.S + 0.0001) + 1;
+  const simili = D.filter((x) => x !== r && x.k === r.k && x.f === r.f && Math.abs(x.y - r.y) <= 2 && Math.abs(x.p - r.p) <= 4)
+    .sort((a, b) => (a.m === r.m) - (b.m === r.m) || a.pf - b.pf || Math.abs(a.p - r.p) - Math.abs(b.p - r.p)).slice(0, 4);
+  const w11 = notaWindows(r);
+  corpo.replaceChildren(...[
+    el('h2', { id: 's-nome', tabindex: '-1' }, r.n),
+    el('p', { class: 's-sotto' }, `${tipoLungo(r)}, ${r.yf ? 'uscito intorno al' : 'uscito nel'} ${r.y}`),
+    el('section', { class: 's-punti', 'aria-label': 'Punteggi' },
+      el('div', { class: 'm-totale' }, punti, el('div', {}, el('h3', {}, giudizio(r.S)), el('p', {}, `Punteggio su 100, ${n0(posto)}º su ${n0(D.length)}`))),
+      metrica('Potenza', r.p, r.P <= 0 ? 'Sotto lo zero della scala, come tutti i chip fino al 2000 circa' : quota(ordinati.P, r.P, 'Più potente', 'Il più potente in archivio', 'Tra i meno potenti in archivio'), r.pf),
+      metrica('Efficienza', r.E, quota(ordinati.E, r.E, 'Per watt rende più', 'Nessuno in archivio rende di più per watt', 'Tra i meno efficienti in archivio'), r.wf || r.pf)),
+    el('section', { class: 's-sistema' }, el('h3', {}, 'Sistema operativo consigliato'), el('p', { class: 'so-nome' }, so.nome), el('p', {}, so.perche),
+      so.alt.length ? el('p', { class: 'so-alt' }, el('b', {}, 'In alternativa: '), so.alt.join('; '), '.') : null, w11 ? el('p', { class: 'so-w11' }, w11) : null),
+    el('dl', { class: 's-fatti' }, fatti(r).map(([t, v, n]) => el('div', {}, el('dt', {}, t), el('dd', {}, v, n ? el('small', {}, n) : null)))),
+    r.pf ? el('p', { class: 's-stima' }, 'Il segno ≈ indica una stima: per questo modello non c’è una misura affidabile, quindi la potenza è calcolata da core, frequenza e architettura.') : null,
+    el('div', { class: 's-azioni' }, el('button', { type: 'button', class: 'tasto', onclick: () => {
+      stato.a = r.i; stato.b = simili.length ? simili[0].i : perNome.get(r.n === INIZIALE ? 'Intel Core Ultra 9 285K' : INIZIALE);
+      esci(); setTimeout(() => { disegnaConfronto(); $('#confronto').scrollIntoView({ behavior: ridotto() ? 'auto' : 'smooth' }); }, ridotto() ? 0 : 1120);
+    } }, 'Confronta con un altro')),
+    simili.length ? el('section', { class: 's-simili' }, el('h3', {}, 'Dello stesso livello'), el('ul', {}, simili.map((x) => el('li', {}, el('a', { href: `#${x.slug}`, onclick: (e) => { e.preventDefault(); naviga(x.i); } }, mini(x, 44), el('span', {}, el('b', {}, x.n), el('small', {}, `${quantiCore(x)}, ${x.y}, potenza ${circa(x.pf)}${n0(x.p)}`))))))) : null].filter(Boolean));
+  if (muovi && !ridotto()) corpo.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,.8,.2,1)' });
+  if (muovi) { $('#s-pannello').scrollTop = 0; dialogo.scrollTo({ top: 0, behavior: ridotto() ? 'auto' : 'smooth' }); }
+}
+
+// Le etichette sulla pianta: una per ogni gruppo di blocchi che i dati descrivono
+function disegnaFili(r, subito = false) {
+  const fili = $('#s-fili'), box = $('#s-etichette'), c = $('#s-chip').getBoundingClientRect(), t = bersaglio(), ns = 'http://www.w3.org/2000/svg';
+  fili.replaceChildren(); box.replaceChildren(); fili.classList.toggle('subito', subito); box.classList.toggle('subito', subito);
+  const b = pianta(r), n = contaCore(r), quali = [];
+  const chiplet = coreColChiplet(r) ? Math.max(1, new Set(b.filter((x) => x.k === 'C').map((x) => `${x.x}|${x.y}`)).size) : 0;
+  const storico = b.some((x) => x.k === 'U');
+  if (storico) quali.push(['M', 'Controllo'], ['R', 'Registri'], ['U', 'Calcolo']);
+  else {
+    if (n.P) quali.push(['P', n.E || n.L ? `${n.P} core grandi` : quantiCore(r)]);
+    if (n.E) quali.push(['E', `${n.E} core efficienti`]);
+    if (n.L) quali.push(['L', `${n.L} core a basso consumo`]);
+    if (r.l) quali.push(['C', `${numero.format(r.l)} MB di cache`]);
+    if (b.some((x) => x.k === 'G') && r.gpu) quali.push(['G', r.gpu.length > 26 ? 'Grafica integrata' : r.gpu]);
+    if (chiplet > 1) quali.push(['S', `${chiplet} chiplet di calcolo`]);
+    else if (b.some((x) => x.k === 'I')) quali.push(['I', 'Memoria e porte']);
+  }
+  const inRiga = c.width <= 640;                         // poco spazio ai lati: i nomi vanno in fila sotto il chip
+  box.classList.toggle('in-riga', inRiga); box.style.top = '';
+  if (inRiga) {
+    box.append(...quali.map(([, testo]) => el('span', {}, testo)));
+    box.style.top = `${Math.min(t.y - c.top + t.lato / 2 + 8, c.height - box.offsetHeight - 4)}px`;
+    return;
+  }
+  const x0 = t.x - c.left - t.lato / 2, y0 = t.y - c.top - t.lato / 2;
+  const voci = quali.map(([k, testo]) => {
+    const g = b.filter((x) => x.k === k), sinistra = g.reduce((m, x) => (x.x < m.x || (x.x === m.x && x.y < m.y) ? x : m)), destra = g.reduce((m, x) => (x.x + x.w > m.x + m.w + 1e-6 || (Math.abs(x.x + x.w - m.x - m.w) < 1e-6 && x.y < m.y) ? x : m));
+    return { k, testo, sinistra, destra };
+  });
+  const lati = [[], []];
+  for (const v of voci) { const preferita = v.k === 'G' || v.k === 'E' || v.k === 'L' || v.k === 'R' ? 1 : v.k === 'P' || v.k === 'M' ? 0 : lati[0].length <= lati[1].length ? 0 : 1; lati[preferita].push(v); }
+  lati.forEach((gruppo, destro) => {
+    const punti = gruppo.map((v) => { const q = destro ? v.destra : v.sinistra; return { ...v, px: x0 + t.lato * (destro ? q.x + q.w - Math.min(q.w * 0.35, 0.05) : q.x + Math.min(q.w * 0.35, 0.05)), py: y0 + t.lato * (q.y + q.h / 2) }; }).sort((p, q) => p.py - q.py);
+    let ultimo = -99;
+    punti.forEach((v, k) => {
+      const y = Math.max(v.py, ultimo + 58); ultimo = y;
+      const xe = destro ? x0 + t.lato + 22 : x0 - 22, ritardo = 1.45 + k * 0.14 + destro * 0.07;
+      const linea = document.createElementNS(ns, 'path'), punto = document.createElementNS(ns, 'circle');
+      linea.setAttribute('d', `M${xe} ${y}H${destro ? xe - 12 : xe + 12}L${v.px} ${v.py}`); linea.setAttribute('pathLength', '1'); linea.style.animationDelay = `${ritardo}s`;
+      punto.setAttribute('cx', v.px); punto.setAttribute('cy', v.py); punto.setAttribute('r', '4'); punto.style.animationDelay = `${ritardo + 0.25}s`;
+      fili.append(linea, punto);
+      box.append(el('span', { style: `top:${y}px;${destro ? `left:${xe + 8}px` : `right:${c.width - xe + 8}px`};max-width:${Math.max(70, (c.width - t.lato) / 2 - 42)}px;animation-delay:${ritardo + 0.1}s`, class: destro ? 'a-destra' : 'a-sinistra' }, v.testo));
+    });
+  });
+}
+
+// ---------------------------------------------------------------- confronto
+function ritratto(tela, r) {
+  tela.width = tela.height = 440;
+  tela.getContext('2d').drawImage(illumina(dipingiPianta(r, pianta(r), 440), r), 0, 0);
+}
+
+let sfida = null;
+function disegnaConfronto() {
+  const box = $('#sfida');
+  if (!sfida) {
+    sfida = {};
+    for (const lato of ['a', 'b']) {
+      const campo = el('input', { type: 'text', id: `cf-${lato}`, role: 'combobox', 'aria-expanded': 'false', 'aria-controls': `cf-${lato}-elenco`, 'aria-autocomplete': 'list', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false' });
+      const lista = el('ul', { id: `cf-${lato}-elenco`, role: 'listbox', 'aria-label': 'Processori' }), tenda = el('div', { class: 'elenco', hidden: true }, lista);
+      const tela = el('canvas', { class: 'ritratto', role: 'img' });
+      const pezzo = el('div', { class: `cf cf-${lato}` }, el('div', { class: 'cf-campo' }, el('label', { for: `cf-${lato}` }, lato === 'a' ? 'Primo processore' : 'Secondo processore'), campo, tenda), tela);
+      sfida[lato] = { campo, tela, pezzo, ora: -1 };
+      tendina({ campo, tenda, lista, cerca: (t) => {
+        const q = cerca(t === D[stato[lato]].n ? '' : t); let v = q.indici;
+        if (q.vuota) v = NOTI_CONFRONTO.map((n) => perNome.get(n)).filter((i) => i !== undefined);
+        else { if (!v.length) { const c = correggi(t); if (c) v = cerca(c).indici; } const voti = q.voti; v = [...v].sort((x, y) => ((voti && voti.get(y)) || 0) - ((voti && voti.get(x)) || 0) || D[x].pf - D[y].pf || D[y].S - D[x].S); }
+        return v.slice(0, 7);
+      }, scelto: (i) => { stato[lato] = i; campo.value = D[i].n; campo.blur(); disegnaConfronto(); }, chiusa: () => { campo.value = D[stato[lato]].n; } });
+      campo.addEventListener('focus', () => campo.select());
+    }
+    sfida.tabella = el('div', { class: 'cf-tabella' });
+    box.replaceChildren(sfida.a.pezzo, sfida.tabella, sfida.b.pezzo);
+  }
+  const A = D[stato.a], B = D[stato.b]; if (!A || !B) return;
+  for (const [lato, r] of [['a', A], ['b', B]]) {
+    const s = sfida[lato]; if (document.activeElement !== s.campo) s.campo.value = r.n;
+    if (s.ora !== r.i) { s.ora = r.i; s.tela.setAttribute('aria-label', `Schema di ${r.n}`); ritratto(s.tela, r); if (!ridotto()) s.tela.animate([{ opacity: 0, transform: 'scale(.92)' }, { opacity: 1, transform: 'none' }], { duration: 520, easing: 'cubic-bezier(.2,.8,.2,1)' }); }
+  }
+  const barre = [['Punteggio', A.S, B.S, A.pf, B.pf], ['Potenza', A.p, B.p, A.pf, B.pf], ['Efficienza', A.E, B.E, A.wf || A.pf, B.wf || B.pf]];
+  const righe = [['Core e thread', (r) => `${r.c} / ${r.t || r.c}`], ['Anno', anno], ['Architettura', architettura], ['Tipo', tipoLungo], ['Frequenza', (r) => frequenza(r) || 'non nota'], ['Consumo', (r) => (r.w ? `${circa(r.wf)}${watt(r.w)} W` : 'non noto')], ['Processo', (r) => r.nm || 'non noto'], ['Sistema consigliato', (r) => SISTEMI[r.o].nome]];
+  if (!sfida.barre) {
+    sfida.barre = barre.map(([nome]) => {
+      const nodo = el('div', { class: 'cf-barra' }, el('b', {}), el('span', { class: 'cf-tratto cf-sx' }, el('i')), el('span', { class: 'cf-nome' }, nome), el('span', { class: 'cf-tratto cf-dx' }, el('i')), el('b', {}));
+      return nodo;
+    });
+    sfida.righe = el('dl', { class: 'cf-righe' });
+    sfida.tabella.replaceChildren(...sfida.barre, sfida.righe);
+  }
+  barre.forEach(([, x, y, sx, sy], k) => {
+    const n = sfida.barre[k]; n.children[0].textContent = circa(sx) + n0(x); n.children[4].textContent = circa(sy) + n0(y);
+    n.children[1].firstChild.style.setProperty('--v', x / 100); n.children[3].firstChild.style.setProperty('--v', y / 100);
+    n.children[0].className = Math.round(x) >= Math.round(y) ? 'vince' : ''; n.children[4].className = Math.round(y) >= Math.round(x) ? 'vince' : '';
+  });
+  sfida.righe.replaceChildren(...righe.map(([nome, f]) => el('div', {}, el('dd', {}, f(A)), el('dt', {}, nome), el('dd', {}, f(B)))));
+  $('#verdetto').textContent = verdetto(A, B);
+}
+const NOTI_CONFRONTO = ['AMD Ryzen 7 9800X3D', 'Intel Core Ultra 9 285K', 'Apple M4 Max (16 core)', 'Intel Core i7-2600K', 'AMD Ryzen 5 5600X', 'Intel N100', 'Qualcomm Snapdragon 8 Elite'];
+function verdetto(A, B) {
+  if (A === B) return 'Sono lo stesso processore: scegline un altro da uno dei due lati.';
+  const a = marcaCorta(A), b = marcaCorta(B), d = A.P - B.P, volte = 2 ** (Math.abs(d) / 10);
+  const [forte, debole] = d >= 0 ? [a, b] : [b, a];
+  const f = volte < 1.05 ? `${a} e ${b} hanno la stessa potenza` : volte < 2 ? `${forte} è più potente di ${debole} del ${n0((volte - 1) * 100)}%` : `${forte} è ${volte < 10 ? unDecimale.format(volte) : n0(volte)} volte più potente di ${debole}`;
+  const e = A.E - B.E;
+  if (Math.abs(e) < 2) return `${f}. Per watt si equivalgono.`;
+  const parco = e > 0 ? a : b;
+  return volte >= 1.05 && parco === forte ? `${f}, e rende di più anche per watt.` : `${f}${volte < 1.05 ? ', ma' : ', ma per watt'} ${parco} rende di più${volte < 1.05 ? ' per watt' : ''}.`;
+}
+
+// ---------------------------------------------------------------- metodo
+const SCALA = ['Intel Pentium III 1.00 GHz', 'Intel Pentium 4 3.00 GHz', 'Intel Core 2 Duo E8400', 'Broadcom BCM2712 (Raspberry Pi 5)', 'Intel Core i7-2600', 'Intel Core i5-12400', 'AMD Ryzen 7 9800X3D', 'AMD Ryzen 9 9950X', 'AMD Ryzen Threadripper PRO 9995WX'];
+function disegnaMetodo() {
+  $('#scala').replaceChildren(el('div', { class: 'scala-riga' }, Array.from({ length: 11 }, (_, k) => el('i', { style: `--x:${k / 10}` }, el('span', {}, String(k * 10))))),
+    el('ul', {}, SCALA.map((n) => D[perNome.get(n)]).filter(Boolean).map((r, k) => el('li', { style: `--x:${r.p / 100}`, class: k % 2 ? 'sotto-riga' : '' }, el('a', { href: `#${r.slug}`, onclick: (e) => { e.preventDefault(); naviga(r.i); } }, marcaCorta(r).replace(/ \(Raspberry Pi 5\)/, '').replace('BCM2712', 'Raspberry Pi 5').replace(' 1.00 GHz', ' 1\u00a0GHz').replace(' 3.00 GHz', ' 3\u00a0GHz').replace('Ryzen Threadripper', 'Threadripper'), el('small', {}, String(r.y)))))));
+  const stimati = D.filter((r) => r.pf).length;
+  $('#nota-stime').textContent = `Per ${n0(stimati)} processori su ${n0(D.length)} manca una misura affidabile: la potenza è calcolata da core, frequenza e architettura, e porta il segno ≈. Sui modelli noti l’errore tipico è di circa un punto. Le schede dei chip ARM e storici contengono anche consumi e date indicative.`;
+}
+
+// ---------------------------------------------------------------- avvio
+let tour = null;
+function fermaTour() { if (!tour) return; clearTimeout(tour); tour = null; }
+function iniziaTour() {
+  const tappe = TAPPE.map((n) => perNome.get(n)).filter((i) => i !== undefined);
+  if (ridotto() || !palco) return;
+  let k = 0; scegli(tappe[0]);
+  const passo = () => { k++; if (k >= tappe.length) { tour = null; return; } scegli(tappe[k]); tour = setTimeout(passo, 2300); };
+  tour = setTimeout(passo, 3600);
+  for (const e of ['keydown', 'wheel', 'touchstart']) addEventListener(e, fermaTour, { once: true, passive: true });
+}
+
+function instrada() {
+  let h = ''; try { h = decodeURIComponent(location.hash.slice(1)); } catch { /* indirizzo malformato */ }
+  const i = perSlug.get(h);
+  if (i !== undefined) { if (stato.aperta !== i) apri(i); } else if (stato.aperta >= 0) chiudi();
+}
+
+async function avvia() {
+  scriviPeso();
+  for (const piatto of [false, true]) {                 // se la grafica 3D non parte si disegna in piano
+    try { palco = creaPalco({ tela: $('#tela'), finestra: $('#finestra'), ridotto, suQuadro, piatto }); break; }
+    catch (e) { console.warn('Wafer in 3D non disponibile', e); $('#tela').replaceWith($('#tela').cloneNode()); }
+  }
+  if (palco) palco.misura();
+  try { D = await carica((n) => { if (n && stato.vista === 'wafer') $('#didascalia').textContent = `Carico i processori: ${n0(n)}`; }); }
+  catch (e) { $('#didascalia').textContent = 'Non riesco a caricare i dati. Ricarica la pagina per riprovare.'; console.error(e); return; }
+  D.forEach((r) => { r.s1c = r.S; });                   // S nel file è l'indice del core singolo
+  prepara();
+  $('#totale').textContent = n0(D.length);
+  riempiFiltri();
+  if (palco) {
+    palco.dati(D); const v = stato.vista; stato.vista = 'wafer'; if (v !== 'wafer') cambiaVista(v);
+    disegnaAssi(); ascoltaPalco(); palco.appari();
+  }
+  $('#didascalia').textContent = DIDASCALIE[stato.vista]();
+  if (stato.a < 0) { stato.a = perNome.get(INIZIALE); stato.b = perNome.get('Intel Core Ultra 9 285K'); }
+  $('#cerca').value = stato.q; $('#svuota').hidden = !stato.q;
+  filtra({ pagina: stato.pagina });
+  scegli(stato.cpu >= 0 ? stato.cpu : perNome.get(INIZIALE));
+  disegnaConfronto(); disegnaMetodo();
+  if (stato.aperta >= 0) stato.aperta = -1;
+  const conScheda = perSlug.has(location.hash.slice(1));
+  instrada();
+  if (!conScheda && !location.hash) iniziaTour();
+
+  // ricerca principale
+  const campo = $('#cerca'), nota = $('#cerca-nota'), pulsante = $('#cerca-tutti');
+  const principale = tendina({ campo, tenda: $('#cerca-tenda'), lista: $('#cerca-elenco'),
+    cerca: (t) => {
+      if (t !== stato.q || stato.q === '') { stato.q = t; $('#svuota').hidden = !t; filtra(); }
+      const n = filtrati.length;
+      if (trovati.vuota) { nota.textContent = 'Qualche idea per iniziare'; pulsante.hidden = true; return ['Intel Core i7-2600', 'Apple M4 Max (16 core)', 'Qualcomm Snapdragon 8 Elite', 'AMD Custom APU 0405 (Steam Deck)', 'AMD EPYC 9965'].map((x) => perNome.get(x)).filter((i) => i !== undefined); }
+      nota.textContent = !n ? (trovati.indici.length ? 'Nessun risultato con questo filtro sul tipo' : 'Nessun processore trovato. Prova con la sigla del modello, per esempio “5600X”.') : corretta ? `Nessun risultato esatto, ecco “${corretta}”` : `${n0(n)} ${n === 1 ? 'risultato' : 'risultati'}`;
+      $('#annuncio').textContent = nota.textContent;
+      pulsante.hidden = n <= 7; pulsante.textContent = `Vedi tutti i ${n0(n)} risultati`;
+      return migliori(7);
+    },
+    scelto: (i) => { fermaTour(); campo.blur(); naviga(i); }, sopra: (i) => { fermaTour(); if (palco) palco.riposa(i); mostraBreve(i); }, primo: (i) => { fermaTour(); scegli(i); }, chiusa: () => scegli(stato.cpu) });
+  pulsante.addEventListener('click', () => { principale.chiudi(); $('#classifica').scrollIntoView({ behavior: ridotto() ? 'auto' : 'smooth' }); });
+  $('#svuota').addEventListener('click', () => { campo.value = ''; stato.q = ''; $('#svuota').hidden = true; filtra(); campo.focus(); });
+  const vaiCerca = () => { scrollTo({ top: 0, behavior: ridotto() ? 'auto' : 'smooth' }); campo.focus({ preventScroll: true }); };
+  $('#vai-cerca').addEventListener('click', vaiCerca);
+  $('#viste').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { fermaTour(); cambiaVista(b.dataset.vista); } });
+
+  // schermata del chip
+  $('#s-chiudi').addEventListener('click', esci);
+  $('#s-prima').addEventListener('click', () => naviga(vicinoDi(stato.aperta, -1)));
+  $('#s-dopo').addEventListener('click', () => naviga(vicinoDi(stato.aperta, 1)));
+  dialogo.addEventListener('cancel', (e) => { e.preventDefault(); esci(); });
+  $('#s-chip').addEventListener('click', (e) => { if (!palco) return; const i = palco.sottoZoom(e.clientX, e.clientY); if (i >= 0 && i !== stato.aperta) naviga(i); });
+  dialogo.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') naviga(vicinoDi(stato.aperta, -1)); if (e.key === 'ArrowRight') naviga(vicinoDi(stato.aperta, 1)); });
+  addEventListener('keydown', (e) => { if (e.key === '/' && !dialogo.open && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); vaiCerca(); } });
+  addEventListener('hashchange', instrada); addEventListener('popstate', instrada);
+
+  // finestra e visibilità
+  let attesaMisura = 0;
+  const rimisura = () => { cancelAnimationFrame(attesaMisura); attesaMisura = requestAnimationFrame(() => {
+    if (!palco) return; palco.misura(); disegnaAssi(); ultimaLente = '';
+    if (stato.aperta >= 0) { palco.ridisponi(bersaglio()); disegnaFili(D[stato.aperta], performance.now() - apertaDa > 2500); }
+  }); };
+  new ResizeObserver(rimisura).observe($('.scena')); addEventListener('resize', rimisura);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(rimisura);
+  new IntersectionObserver(([v]) => { if (palco) palco.attivo(v.isIntersecting || stato.aperta >= 0 || $('#palco').classList.contains('pieno')); }).observe($('.scena'));
+}
+
+avvia();
+}
+</script>
+</body>
+</html>
