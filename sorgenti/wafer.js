@@ -551,7 +551,9 @@ function creaPalco({ tela, finestra, ridotto, suQuadro, piatto = false }) {
     }
     if (fermo || !gl) ax = ay = 0;
     const calma = suPiano * (1 - Math.min(1, fondo * 2.4)) * (volo < 1 ? 0.6 : 1);
-    inclinazione.x = verso(inclinazione.x, ax * calma, 4.5, dt); inclinazione.y = verso(inclinazione.y, ay * calma, 4.5, dt);
+    if (!(puntatore && puntatore.dito)) {               // sotto il dito il wafer sta fermo: si muove solo la lente
+      inclinazione.x = verso(inclinazione.x, ax * calma, 4.5, dt); inclinazione.y = verso(inclinazione.y, ay * calma, 4.5, dt);
+    }
     if (fondo > 0.42) inclinazione.x = inclinazione.y = 0;
     faro.x = verso(faro.x, fx, 3.5, dt); faro.y = verso(faro.y, fy, 3.5, dt);
     const giraA = vista === 'wafer' && gl ? -0.17 * (1 - Math.min(1, fondo * 1.7)) : 0;
@@ -755,10 +757,12 @@ function creaPalco({ tela, finestra, ridotto, suQuadro, piatto = false }) {
     appari() { comparsa = 0; comparsaDa = performance.now(); sporco = true; },
     misura() {
       const box = tela.parentElement.getBoundingClientRect(), f = finestra.getBoundingClientRect();
-      W = box.width; H = box.height; ridimensiona();
-      rett = { x: f.left - box.left, y: f.top - box.top, w: f.width, h: f.height };
-      if (N) { vai(vista, true); disegna(performance.now()); }
-      sporco = true;
+      const r = { x: f.left - box.left, y: f.top - box.top, w: f.width, h: f.height };
+      const lontani = (a, b) => Math.abs(a - b) > 0.5, taglia = lontani(r.w, rett.w) || lontani(r.h, rett.h);
+      if (!taglia && !lontani(W, box.width) && !lontani(H, box.height) && !lontani(r.x, rett.x) && !lontani(r.y, rett.y)) return false;
+      W = box.width; H = box.height; rett = r; ridimensiona();
+      if (N) { if (taglia) vai(vista, true); disegna(performance.now()); }   // i chip si ridispongono solo se cambia lo spazio per loro
+      sporco = true; return true;
     },
     // La tela passa dalla sezione allo schermo intero e ritorno: si sposta solo l'origine
     sposta(dx, dy, w, h) {
@@ -774,9 +778,9 @@ function creaPalco({ tela, finestra, ridotto, suQuadro, piatto = false }) {
       sporco = true;
     },
     tinte(colori) { colori.forEach((c, i) => tinte.set(c, i * 3)); sporco = true; },
-    punta(x, y) {                                       // restituisce il processore sotto il puntatore
+    punta(x, y, dito = false) {                                       // restituisce il processore sotto il puntatore
       if (x === null) { puntatore = null; sopra = -1; sporco = true; return -1; }
-      puntatore = { x, y };
+      puntatore = { x, y, dito };
       if (!N || volo < 0.999) return -1;
       const [a, b] = sulPiano(x, y);
       sopra = vicino(a, b, Math.max(26, latoDie * 1.6));

@@ -259,7 +259,7 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border: 3px s
 .scheda[open] { display: grid; grid-template-columns: minmax(0, 1fr) minmax(500px, 45%); }
 .scheda::backdrop { background: none; }
 .s-chip { position: relative; min-width: 0; height: 100dvh; }
-.s-pannello { height: 100dvh; overflow: auto; overscroll-behavior: contain; background: var(--silicio-2); padding: 0 clamp(20px, 3vw, 46px) 48px; animation: entra .8s .42s var(--molla) both; }
+.s-pannello { height: 100dvh; overflow: auto; overscroll-behavior: contain; background: var(--silicio-2); padding: 0 clamp(20px, 3vw, 46px) 48px; animation: entra .8s .42s var(--molla) backwards; }        /* non "both": restando attiva, sui telefoni nasconderebbe il chip */
 .esce .s-pannello { animation: escono .36s ease-in both; }
 .s-pannello:focus-visible { outline: none; border-radius: 0; }        /* riceve il focus all'apertura, per scorrere con le frecce */
 .s-barra { position: sticky; top: 0; z-index: 3; display: flex; gap: 6px; margin: 0 -10px; padding: 10px 0; background: var(--silicio-2); }
@@ -335,6 +335,7 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border: 3px s
 }
 @media (max-width: 900px) {
   .scena { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: 13px; min-height: 0; padding-bottom: 30px; }
+  .palco:not(.pieno) { bottom: auto; height: var(--alto, 100%); }
   .comandi { display: contents; }
   .comandi > *:not(.nascosto) { position: relative; z-index: 2; }
   .cerca { z-index: 6; }

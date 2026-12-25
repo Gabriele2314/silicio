@@ -295,6 +295,7 @@ function tendina({ campo, tenda, lista, cerca: trova, scelto, sopra = () => {}, 
 
 // ---------------------------------------------------------------- scheda breve, sotto la lente
 let breveOra = -1;
+const stretto = matchMedia('(max-width: 900px)');
 function mostraBreve(i) {
   if (i < 0 || i === breveOra) return;
   const prima = breveOra >= 0 ? D[breveOra] : null; breveOra = i;
@@ -312,6 +313,8 @@ function mostraBreve(i) {
       el('div', {}, el('dt', {}, 'Architettura'), el('dd', {}, architettura(r))),
       el('div', { class: 'b-largo' }, el('dt', {}, 'Sistema consigliato'), el('dd', {}, r.so.nome))),
     el('a', { class: 'tasto', href: `#${r.slug}`, onclick: (e) => { e.preventDefault(); naviga(i); } }, 'Entra nel chip'));
+  // su schermi stretti la scheda sta sopra il resto della pagina: può crescere ma non si restringe, così sotto non balla nulla
+  if (stretto.matches) box.style.minHeight = `${Math.max(parseFloat(box.style.minHeight) || 0, box.offsetHeight)}px`;
 }
 const architettura = (r) => [r.a.replace(/ \((32|64) bit\)/, ''), r.u].filter((x, k, v) => x && v.indexOf(x) === k).join(', ');
 function scegli(i) { stato.cpu = i; if (palco) palco.riposa(i); mostraBreve(i); }
@@ -397,6 +400,12 @@ function cambiaVista(nome) {
   setTimeout(() => $('#palco').classList.remove('in-volo'), ridotto() ? 0 : 1500);
 }
 
+// Su schermi stretti la tela finisce poco sotto il wafer: così non dipende da quanto è alta la scheda breve
+function altezzaPalco() {
+  const s = $('.scena').getBoundingClientRect(), v = $('.viste').getBoundingClientRect();
+  $('#palco').style.setProperty('--alto', `${Math.round(v.bottom - s.top + 26)}px`);
+}
+
 // Lente, filo e anni seguono il disegno quadro per quadro
 let ultimaLente = '', nomeLente = -1;
 let lenteOra = null, targa = null;                      // dove stanno la lente e il nome sotto di lei
@@ -440,16 +449,33 @@ function ascoltaPalco() {
     fermaTour();
     if (stato.aperta >= 0) return;
     const [x, y] = qui(e);
-    if (e.pointerType !== 'mouse') { if (!giu) return; const i = palco.punta(x, y - 64); if (i >= 0) { giu.i = i; giu.mosso = true; mostraBreve(i); } return; }
+    if (e.pointerType !== 'mouse') {
+      if (!giu || e.pointerId !== giu.id) return;
+      if (!giu.mosso) {                                   // di lato, o partendo dalla lente, si esplora; in verticale scorre la pagina
+        const dx = Math.abs(x - giu.x), dy = Math.abs(y - giu.y);
+        if (giu.scorre || Math.hypot(dx, dy) < (giu.presa ? 4 : 8)) return;
+        if (!giu.presa && dy > dx) { giu.scorre = true; return; }
+        giu.mosso = true;
+      }
+      const i = palco.punta(x, y - 64, true); if (i >= 0) { giu.i = i; mostraBreve(i); }
+      return;
+    }
     const i = palco.punta(x, y);
     if (i >= 0) mostraBreve(i); else palco.punta(null);
     tela.style.cursor = i >= 0 ? 'pointer' : '';
   });
   tela.addEventListener('pointerleave', lascia);
-  tela.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') giu = { i: -1, mosso: false }; });
+  tela.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse' || !e.isPrimary) return;
+    const [x, y] = qui(e), l = lenteOra;
+    giu = { id: e.pointerId, x, y, i: -1, mosso: false, scorre: false, presa: !!l && l.forza > 0.5 && Math.hypot(x - l.x, y - l.y) < l.r + 16 };
+  });
+  // mentre si trascina la lente la pagina non deve scorrere
+  tela.addEventListener('touchmove', (e) => { if (giu && (giu.presa || giu.mosso) && e.cancelable) e.preventDefault(); }, { passive: false });
   tela.addEventListener('pointercancel', () => { giu = null; lascia(); });
   tela.addEventListener('pointerup', (e) => {
-    if (e.pointerType === 'mouse' || !giu) return;
+    if (e.pointerType === 'mouse' || !giu || e.pointerId !== giu.id) return;
+    if (giu.scorre) { giu = null; return; }
     fermaTour();
     const [x, y] = qui(e), i = giu.mosso ? giu.i : palco.punta(x, y); giu = null;
     if (i >= 0) scegli(i); lascia();
@@ -585,7 +611,7 @@ function chiudi() {
   setTimeout(() => { if (stato.aperta < 0) dialogo.close(); }, ridotto() ? 0 : 380);
   dopoChiusura = setTimeout(() => {
     box.classList.remove('pieno', 'sfuma', 'via'); document.documentElement.classList.remove('bloccata');
-    if (palco) { palco.lenteVisibile(true); palco.misura(); disegnaAssi(); }
+    if (palco) { altezzaPalco(); palco.lenteVisibile(true); palco.misura(); disegnaAssi(); }
   }, tempo);
 }
 function esci() {
@@ -853,9 +879,12 @@ async function avvia() {
   addEventListener('hashchange', instrada); addEventListener('popstate', instrada);
 
   // finestra e visibilità
-  let attesaMisura = 0;
+  let attesaMisura = 0, largoPrima = innerWidth;
   const rimisura = () => { cancelAnimationFrame(attesaMisura); attesaMisura = requestAnimationFrame(() => {
-    if (!palco) return; palco.misura(); disegnaAssi(); ultimaLente = '';
+    if (!palco) return;
+    if (innerWidth !== largoPrima) { largoPrima = innerWidth; $('#breve').style.minHeight = ''; }
+    altezzaPalco();
+    if (palco.misura()) { disegnaAssi(); ultimaLente = ''; }
     if (stato.aperta >= 0) { palco.ridisponi(bersaglio()); disegnaFili(D[stato.aperta], performance.now() - apertaDa > 2500); }
   }); };
   new ResizeObserver(rimisura).observe($('.scena')); addEventListener('resize', rimisura);
