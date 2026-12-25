@@ -282,6 +282,8 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border: 3px s
 .s-sistema h3 { font-size: 16px; font-weight: 600; }
 .so-nome { margin: 3px 0 7px; font-size: clamp(25px, 2.4vw, 34px); font-weight: 750; font-stretch: 112%; line-height: 1.08; letter-spacing: -.018em; }
 .so-alt { margin-top: 10px; }
+.so-oggi { margin-top: 16px; padding-top: 14px; border-top: 1.5px solid #17120c55; }
+.so-nome2 { margin: 2px 0 5px; font-size: 21px; font-weight: 700; line-height: 1.15; }
 .so-w11 { margin-top: 10px; padding-top: 10px; border-top: 1.5px solid #17120c55; font-size: 16px; }
 .s-fatti { display: grid; grid-template-columns: 1fr 1fr; gap: 0 30px; margin-top: 26px; }
 .s-fatti > div { padding: 11px 0 12px; border-top: 1px solid var(--silicio-3); }

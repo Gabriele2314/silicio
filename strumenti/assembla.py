@@ -25,10 +25,12 @@ def main():
     testi, app = (SORGENTI / 'testi.js').read_text(), (SORGENTI / 'app.js').read_text()
     definiti = set(re.findall(r"^  (\w+): \{ nome: '[^']+', gruppo:", testi, re.M))
     usati = {r[campi.index('o')] for r in righe}
-    if usati - definiti:
-        errori.append(f'sistemi senza testo: {sorted(usati - definiti)}')
-    if definiti - usati:
-        print('sistemi definiti ma non usati:', sorted(definiti - usati))
+    if usati - definiti - {'x86vecchio'}:      # sistemi() lo traduce sempre
+        errori.append(f'sistemi senza testo: {sorted(usati - definiti - {'x86vecchio'})}')
+    # quelli dell'epoca non stanno nel database: li sceglie la funzione sistemi() in testi.js
+    scelti = set(re.findall(r"'(\w+)'", testi[testi.index('const PC_X86'):]))
+    if definiti - usati - scelti:
+        print('sistemi definiti ma non usati:', sorted(definiti - usati - scelti))
     nomi = {r[0] for r in righe}
     citati = set(re.findall(r"'((?:Intel|AMD|Apple|Qualcomm|Broadcom) [^']+)'", app))
     if citati - nomi:

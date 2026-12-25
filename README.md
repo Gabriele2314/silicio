@@ -33,6 +33,10 @@ Il sito è poi all'indirizzo <http://localhost:8000>.
 
 Per 1.161 modelli manca una misura affidabile: la potenza è stimata da core, frequenza e architettura, e porta il segno ≈. Anche alcune date e alcuni consumi sono indicativi, soprattutto per i chip ARM e storici. I disegni dei chip sono schemi ricavati dai dati, non foto.
 
+## Il sistema operativo
+
+La scheda propone prima il sistema dell'epoca, quello su cui il processore girava di solito: Windows XP, 7, 10, un Windows Server, Android. È ricavato da anno, formato e uso con la funzione `sistemi` in `sorgenti/testi.js`, quindi è indicativo. Sotto, quando è diverso, c'è il sistema per usarlo oggi, spesso una distribuzione Linux.
+
 ## Modificare il sito
 
 Si cambiano i file in `sorgenti/`, poi si ricompone la pagina:

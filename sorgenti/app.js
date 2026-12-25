@@ -66,11 +66,12 @@ function prepara() {
   D.forEach((r, i) => {
     r.i = i;
     r.slug = slug(r.n);
+    const so = sistemi(r); r.so = SISTEMI[so.epoca]; r.oggi = so.oggi && SISTEMI[so.oggi];
     r.p = limita(r.P, 0, 100); r.q = Math.sqrt(i / D.length);
     perSlug.set(r.slug, i); perNome.set(r.n, i);
     const vecchio = /(?:80|Am|Cx|Nx|i)([1-5]86)/.exec(r.n);           // chi cerca "486" vuole l'80486
     const nome = pulisci(r.n), alias = pulisci(`${r.x || ''} ${r.d || ''} ${vecchio ? `${vecchio[1]} i${vecchio[1]}` : ''}`);
-    const contesto = pulisci([r.u, r.a, r.s, r.y, r.gpu, TIPI[r.k].parole, r.k2 && TIPI[r.k2].parole, FORMATI[r.f].parole, SISTEMI[r.o].nome].filter(Boolean).join(' '));
+    const contesto = pulisci([r.u, r.a, r.s, r.y, r.gpu, TIPI[r.k].parole, r.k2 && TIPI[r.k2].parole, FORMATI[r.f].parole, r.so.nome, r.oggi && r.oggi.nome].filter(Boolean).join(' '));
     r.p1 = nome.split(' '); r.p2 = alias ? alias.split(' ') : []; r.p3 = contesto.split(' ');
     r.j1 = attaccate(r.p1); r.j2 = attaccate(r.p2); r.j3 = attaccate(pulisci(r.u || '').split(' '));
   });
@@ -208,7 +209,7 @@ function filtra({ pagina = 0, muovi = false } = {}) {
     const nuova = correggi(stato.q);
     if (nuova) { const altri = cerca(nuova); if (altri.indici.length) { trovati = altri; corretta = nuova; } }
   }
-  const passa = (r, senza) => (senza === 'tipo' || !stato.tipo || r.k === stato.tipo) && (!stato.marca || r.m === stato.marca) && (!stato.sistema || SISTEMI[r.o].gruppo === stato.sistema);
+  const passa = (r, senza) => (senza === 'tipo' || !stato.tipo || r.k === stato.tipo) && (!stato.marca || r.m === stato.marca) && (!stato.sistema || r.so.gruppo === stato.sistema || (r.oggi && r.oggi.gruppo === stato.sistema));
   filtrati = trovati.indici.filter((i) => passa(D[i]));
   const perTipo = {}; for (const i of trovati.indici) if (passa(D[i], 'tipo')) perTipo[D[i].k] = (perTipo[D[i].k] || 0) + 1;
   stato.pagina = pagina;
@@ -309,7 +310,7 @@ function mostraBreve(i) {
     el('dl', { class: 'b-fatti' },
       el('div', {}, el('dt', {}, 'Core'), el('dd', {}, [quantiCore(r), quantiThread(r)].filter(Boolean).join(', '))),
       el('div', {}, el('dt', {}, 'Architettura'), el('dd', {}, architettura(r))),
-      el('div', { class: 'b-largo' }, el('dt', {}, 'Sistema consigliato'), el('dd', {}, SISTEMI[r.o].nome))),
+      el('div', { class: 'b-largo' }, el('dt', {}, 'Sistema consigliato'), el('dd', {}, r.so.nome))),
     el('a', { class: 'tasto', href: `#${r.slug}`, onclick: (e) => { e.preventDefault(); naviga(i); } }, 'Entra nel chip'));
 }
 const architettura = (r) => [r.a.replace(/ \((32|64) bit\)/, ''), r.u].filter((x, k, v) => x && v.indexOf(x) === k).join(', ');
@@ -480,7 +481,7 @@ function disegnaClassifica(muovi) {
     if (!t) {
       t = el('tr', { dati: { i: r.i } },
         el('td', { class: 't-num' }), el('td', { class: 't-mini' }, mini(r, 44)),
-        el('th', { scope: 'row', class: 't-nome' }, el('a', { href: `#${r.slug}`, onclick: (e) => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); naviga(r.i); } }, r.n), el('span', { class: 'solo-stretto' }, `${quantiCore(r)}, ${anno(r)}`), el('span', {}, `${TIPI[r.k].nome} · ${SISTEMI[r.o].nome}`)),
+        el('th', { scope: 'row', class: 't-nome' }, el('a', { href: `#${r.slug}`, onclick: (e) => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); naviga(r.i); } }, r.n), el('span', { class: 'solo-stretto' }, `${quantiCore(r)}, ${anno(r)}`), el('span', {}, `${TIPI[r.k].nome} · ${r.so.nome}`)),
         el('td', { class: 't-core' }, el('b', {}, String(r.c)), el('span', {}, quantiThread(r) || 'core')),
         el('td', { class: 't-anno' }, (r.yf ? '≈ ' : '') + r.y),
         el('td', { class: 't-barra' }, barra(r.P, r.pf, 'potenza')), el('td', { class: 't-barra' }, barra(r.E, r.wf || r.pf, 'efficienza')),
@@ -518,10 +519,15 @@ function disegnaClassifica(muovi) {
 }
 function riempiFiltri() {
   const conta_ = (f) => { const m = new Map(); for (const r of D) m.set(f(r), (m.get(f(r)) || 0) + 1); return [...m].sort((a, b) => b[1] - a[1]); };
+  const contaSistemi = () => {                             // un processore conta sia per il sistema dell'epoca sia per quello di oggi
+    const m = new Map();
+    for (const r of D) for (const g of new Set([r.so.gruppo, (r.oggi || r.so).gruppo])) m.set(g, (m.get(g) || 0) + 1);
+    return [...m].sort((a, b) => b[1] - a[1]);
+  };
   const metti = (sel, vuota, voci) => sel.replaceChildren(el('option', { value: '' }, vuota), ...voci.map(([v, t]) => el('option', { value: v }, t)));
   metti($('#f-tipo'), 'Tutti', ORDINE_TIPI.map((k) => [k, TIPI[k].nome]));
   metti($('#f-marca'), 'Tutte', conta_((r) => r.m).map(([v, n]) => [v, `${v} (${n0(n)})`]));
-  metti($('#f-sistema'), 'Tutti', conta_((r) => SISTEMI[r.o].gruppo).map(([v, n]) => [v, `${v} (${n0(n)})`]));
+  metti($('#f-sistema'), 'Tutti', contaSistemi().map(([v, n]) => [v, `${v} (${n0(n)})`]));
   for (const [id, campo] of [['#f-tipo', 'tipo'], ['#f-marca', 'marca'], ['#f-sistema', 'sistema']]) $(id).addEventListener('change', (e) => { stato[campo] = e.target.value; filtra(); mostraMigliore(); });
   $('#f-ordine').addEventListener('change', (e) => { stato.ordine = e.target.value; stato.pagina = 0; disegnaClassifica(true); });
   const peso = $('#peso'); let prossimo = 0;
@@ -610,11 +616,12 @@ function fatti(r) {
 }
 function notaWindows(r) {
   if (!r.a.startsWith('x86') && !r.o.startsWith('woa')) return null;
-  if (r.k === 's' || SISTEMI[r.o].gruppo === 'Sistemi storici' || r.o === 'console') return null;
+  if (r.k === 's' || ['Sistemi storici', 'Windows XP'].includes(r.so.gruppo) || r.o === 'console') return null;
   return r.w11 === 1 ? 'È negli elenchi Microsoft dei processori supportati da Windows 11.' : r.w11 === 2 ? 'Non compare negli elenchi Microsoft consultati, ma ha i requisiti di Windows 11.' : 'Non è tra i processori supportati da Windows 11.';
 }
+const alternative = (s) => (s.alt.length ? el('p', { class: 'so-alt' }, el('b', {}, 'In alternativa: '), s.alt.join('; '), '.') : null);
 function riempiScheda(r, muovi) {
-  const so = SISTEMI[r.o], corpo = $('#s-corpo');
+  const { so, oggi } = r, corpo = $('#s-corpo');
   // "più potente dell'81%", "più potente dell'8%", "più potente del 72%"
   const quota = (v, x, piu, primo, ultimo) => {
     const p = Math.round(sotto(v, x) / D.length * 100);
@@ -638,7 +645,9 @@ function riempiScheda(r, muovi) {
       metrica('Potenza', r.p, r.P <= 0 ? 'Sotto lo zero della scala, come tutti i chip fino al 2000 circa' : quota(ordinati.P, r.P, 'Più potente', 'Il più potente in archivio', 'Tra i meno potenti in archivio'), r.pf),
       metrica('Efficienza', r.E, quota(ordinati.E, r.E, 'Per watt rende più', 'Nessuno in archivio rende di più per watt', 'Tra i meno efficienti in archivio'), r.wf || r.pf)),
     el('section', { class: 's-sistema' }, el('h3', {}, 'Sistema operativo consigliato'), el('p', { class: 'so-nome' }, so.nome), el('p', {}, so.perche),
-      so.alt.length ? el('p', { class: 'so-alt' }, el('b', {}, 'In alternativa: '), so.alt.join('; '), '.') : null, w11 ? el('p', { class: 'so-w11' }, w11) : null),
+      alternative(so),
+      oggi ? el('div', { class: 'so-oggi' }, el('h3', {}, 'Per usarlo oggi'), el('p', { class: 'so-nome2' }, oggi.nome), el('p', {}, oggi.perche), alternative(oggi)) : null,
+      w11 ? el('p', { class: 'so-w11' }, w11) : null),
     el('dl', { class: 's-fatti' }, fatti(r).map(([t, v, n]) => el('div', {}, el('dt', {}, t), el('dd', {}, v, n ? el('small', {}, n) : null)))),
     r.pf ? el('p', { class: 's-stima' }, 'Il segno ≈ indica una stima: per questo modello non c’è una misura affidabile, quindi la potenza è calcolata da core, frequenza e architettura.') : null,
     el('div', { class: 's-azioni' }, el('button', { type: 'button', class: 'tasto', onclick: () => {
@@ -730,7 +739,7 @@ function disegnaConfronto() {
     if (s.ora !== r.i) { s.ora = r.i; s.tela.setAttribute('aria-label', `Schema di ${r.n}`); ritratto(s.tela, r); if (!ridotto()) s.tela.animate([{ opacity: 0, transform: 'scale(.92)' }, { opacity: 1, transform: 'none' }], { duration: 520, easing: 'cubic-bezier(.2,.8,.2,1)' }); }
   }
   const barre = [['Punteggio', A.S, B.S, A.pf, B.pf], ['Potenza', A.p, B.p, A.pf, B.pf], ['Efficienza', A.E, B.E, A.wf || A.pf, B.wf || B.pf]];
-  const righe = [['Core e thread', (r) => `${r.c} / ${r.t || r.c}`], ['Anno', anno], ['Architettura', architettura], ['Tipo', tipoLungo], ['Frequenza', (r) => frequenza(r) || 'non nota'], ['Consumo', (r) => (r.w ? `${circa(r.wf)}${watt(r.w)} W` : 'non noto')], ['Processo', (r) => r.nm || 'non noto'], ['Sistema consigliato', (r) => SISTEMI[r.o].nome]];
+  const righe = [['Core e thread', (r) => `${r.c} / ${r.t || r.c}`], ['Anno', anno], ['Architettura', architettura], ['Tipo', tipoLungo], ['Frequenza', (r) => frequenza(r) || 'non nota'], ['Consumo', (r) => (r.w ? `${circa(r.wf)}${watt(r.w)} W` : 'non noto')], ['Processo', (r) => r.nm || 'non noto'], ['Sistema consigliato', (r) => r.so.nome], ['Per usarlo oggi', (r) => (r.oggi || r.so).nome]];
   if (!sfida.barre) {
     sfida.barre = barre.map(([nome]) => {
       const nodo = el('div', { class: 'cf-barra' }, el('b', {}), el('span', { class: 'cf-tratto cf-sx' }, el('i')), el('span', { class: 'cf-nome' }, nome), el('span', { class: 'cf-tratto cf-dx' }, el('i')), el('b', {}));

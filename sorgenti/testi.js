@@ -52,13 +52,16 @@ const SISTEMI = {
     alt: ['Q4OS', 'MX Linux'] },
   antix32: { nome: 'antiX a 32 bit', gruppo: 'antiX',
     perche: 'È un processore a 32 bit e quasi tutti i sistemi attuali non partono più. antiX pubblica ancora una versione a 32 bit aggiornata.',
-    alt: ['Windows XP scollegato da internet, per giochi e programmi dell’epoca', 'Debian 12 a 32 bit'] },
+    alt: ['Debian 12 a 32 bit'] },
+  antix23: { nome: 'antiX 23 a 32 bit', gruppo: 'antiX',
+    perche: 'Le versioni più recenti, antiX 26 compresa, si basano su Debian 13, che chiede le istruzioni SSE2: questo processore non le ha. Con antiX 23 hai più probabilità che parta, ma il web di oggi resta quasi inutilizzabile.',
+    alt: ['FreeDOS, per i programmi più vecchi'] },
+  freedos: { nome: 'FreeDOS', gruppo: 'FreeDOS',
+    perche: 'Le distribuzioni Linux comuni non sono più pensate per un chip così. FreeDOS è leggerissimo, ancora sviluppato, e fa girare giochi e programmi DOS.',
+    alt: [] },
   linux64: { nome: 'Linux Mint Xfce', gruppo: 'Linux Mint',
     perche: 'È un x86 a 64 bit poco diffuso, con driver Windows ormai fermi. Un Linux leggero riconosce quasi tutto da solo.',
     alt: ['antiX', 'Debian 13'] },
-  x86vecchio: { nome: 'Windows XP senza internet', gruppo: 'Sistemi storici',
-    perche: 'È un x86 a 32 bit nato per PC silenziosi e terminali: il sistema dell’epoca è quello che lo sfrutta meglio. Tienilo scollegato dalla rete.',
-    alt: ['antiX a 32 bit, sui modelli C7 ed Eden', 'FreeDOS'] },
 
   // ---- Server, workstation e dispositivi dedicati
   ubuntus: { nome: 'Ubuntu Server 26.04 LTS', gruppo: 'Ubuntu Server',
@@ -196,22 +199,102 @@ const SISTEMI = {
     alt: ['BASIC in ROM, sui computer domestici'] },
   dos: { nome: 'MS-DOS', gruppo: 'Sistemi storici',
     perche: 'È il sistema dei primi PC IBM e compatibili: tutto il software dell’epoca parte da qui.',
-    alt: ['FreeDOS, ancora aggiornato'] },
+    alt: [] },
   win31: { nome: 'MS-DOS 6.22 con Windows 3.1', gruppo: 'Sistemi storici',
     perche: 'È la coppia tipica di questi PC: DOS per i giochi, Windows 3.1 per i programmi.',
-    alt: ['Windows 95, con abbastanza memoria', 'FreeDOS'] },
+    alt: ['Windows 95, con abbastanza memoria'] },
   win95: { nome: 'Windows 95', gruppo: 'Sistemi storici',
     perche: 'È il sistema con cui questi PC sono stati venduti, e quello che i loro giochi si aspettano.',
     alt: ['MS-DOS 6.22', 'Windows 98 SE, con più memoria'] },
   win98: { nome: 'Windows 98 SE', gruppo: 'Sistemi storici',
     perche: 'È la scelta migliore per giochi e programmi di fine anni Novanta. Da usare scollegato da internet.',
-    alt: ['Windows 2000', 'FreeDOS'] },
+    alt: ['Windows 2000 o XP, dal Pentium III e dall’Athlon in su', 'Windows 95, sui modelli più lenti'] },
   winnt: { nome: 'Windows NT 4.0', gruppo: 'Sistemi storici',
     perche: 'Questo processore è ottimizzato per codice a 32 bit puro: con NT rende più che con Windows 95.',
     alt: ['Windows 2000'] },
-  winxp: { nome: 'Windows XP senza internet', gruppo: 'Sistemi storici',
-    perche: 'È il sistema con cui questi PC davano il meglio. Non riceve più correzioni, quindi tienilo scollegato dalla rete.',
-    alt: ['antiX a 32 bit', 'Windows 98 SE, per i giochi più vecchi'] },
+  winxp: { nome: 'Windows XP', gruppo: 'Windows XP',
+    perche: 'È il sistema più comune sui PC di questi anni, e quello che i loro giochi e programmi si aspettano. Non riceve più correzioni: meglio tenerlo scollegato da internet.',
+    alt: ['Windows 2000', 'Windows 98 SE, per i giochi più vecchi'] },
+  winxp64: { nome: 'Windows XP', gruppo: 'Windows XP',
+    perche: 'Il processore è già a 64 bit, ma su questi PC girava quasi sempre Windows XP a 32 bit. Non riceve più correzioni: meglio tenerlo scollegato da internet.',
+    alt: ['Windows Vista o Windows 7, con almeno 2 GB di memoria'] },
+  winxpn: { nome: 'Windows XP Home', gruppo: 'Windows XP',
+    perche: 'È il sistema con cui si vendevano netbook e mini PC con questi Atom: Vista era troppo pesante. Non riceve più correzioni: meglio tenerlo scollegato da internet.',
+    alt: ['Windows 7 Starter'] },
+  win7v: { nome: 'Windows 7', gruppo: 'Windows 7',
+    perche: 'Questi PC uscivano con Windows Vista, ma con Windows 7 vanno meglio: chiede gli stessi requisiti ed è più scattante. Non riceve più correzioni: meglio tenerlo scollegato da internet.',
+    alt: ['Windows Vista, quello di fabbrica', 'Windows XP, sui modelli con poca memoria'] },
+  win7: { nome: 'Windows 7', gruppo: 'Windows 7',
+    perche: 'È il sistema con cui si vendevano quasi tutti i PC di questi anni, con driver e programmi pensati per lui. Non riceve più correzioni: meglio tenerlo scollegato da internet.',
+    alt: ['Windows 10, con almeno 4 GB di memoria', 'Windows XP, per i programmi più vecchi'] },
+  win7s: { nome: 'Windows 7 Starter', gruppo: 'Windows 7',
+    perche: 'È l’edizione ridotta di Windows 7 montata sui netbook con questi Atom. Non riceve più correzioni: meglio tenerlo scollegato da internet.',
+    alt: ['Windows XP Home'] },
+  win7h: { nome: 'Windows 7', gruppo: 'Windows 7',
+    perche: 'Nel 2013 e 2014 c’era già Windows 8.1, ma sui PC fissi molti continuavano a preferire Windows 7. Non riceve più correzioni: meglio tenerlo scollegato da internet.',
+    alt: ['Windows 8.1', 'Windows 10, il passaggio più comune dal 2015'] },
+  win81: { nome: 'Windows 8.1', gruppo: 'Windows 8 e 8.1',
+    perche: 'È il sistema con cui uscivano di solito i portatili e i tablet Windows di questi anni. Non riceve più correzioni: meglio tenerlo scollegato da internet.',
+    alt: ['Windows 7, molto usato in ufficio', 'Windows 10, il passaggio più comune dal 2015'] },
+  win8t: { nome: 'Windows 8', gruppo: 'Windows 8 e 8.1',
+    perche: 'È il chip dei primi tablet con Windows 8, a cui i driver grafici sono legati. Non riceve più correzioni: meglio tenerlo scollegato da internet.',
+    alt: ['Windows 10, fino alla versione 1607'] },
+  win10: { nome: 'Windows 10', gruppo: 'Windows 10',
+    perche: 'È il sistema con cui questo processore è stato venduto e usato di più. Il supporto normale è finito a ottobre 2025; gli aggiornamenti estesi (ESU) per i privati arrivano a ottobre 2027.', alt: [] },
+  win10sky: { nome: 'Windows 10', gruppo: 'Windows 10',
+    perche: 'È il sistema più comune su questa generazione, l’ultima che Microsoft ha supportato anche con Windows 7 e 8.1. Gli aggiornamenti estesi (ESU) per i privati arrivano a ottobre 2027.',
+    alt: ['Windows 7 o 8.1'] },
+  androidintel: { nome: 'L’Android dell’epoca', gruppo: 'Android',
+    perche: 'È un chip Intel per telefoni e tablet Android, con driver chiusi: fuori dal sistema con cui è nato funziona poco o niente. Meglio usarlo scollegato dalla rete.', alt: [] },
+  android4: { nome: 'Android 4', gruppo: 'Android',
+    perche: 'È la versione con cui uscivano telefoni e tablet di questi anni, da Ice Cream Sandwich a KitKat.', alt: [] },
+  android5: { nome: 'Android 4.4 o 5', gruppo: 'Android',
+    perche: 'KitKat e Lollipop sono le versioni con cui uscivano i telefoni di questi anni.', alt: [] },
+  android6: { nome: 'Android 6 o 7', gruppo: 'Android',
+    perche: 'Marshmallow e Nougat sono le versioni con cui uscivano di solito i telefoni di questi anni.', alt: [] },
+  android8: { nome: 'Android 8 o 9', gruppo: 'Android',
+    perche: 'Oreo e Pie sono le versioni con cui uscivano di solito i telefoni di questo periodo.', alt: [] },
+
+  // ---- Windows dell’epoca per server e dispositivi dedicati
+  srv2000: { nome: 'Windows 2000 Server', gruppo: 'Windows Server',
+    perche: 'È il Windows per server di quegli anni. Non riceve più correzioni: meglio tenerlo scollegato da internet.',
+    alt: ['Windows NT 4.0 Server', 'Red Hat Linux'] },
+  srv2003: { nome: 'Windows Server 2003', gruppo: 'Windows Server',
+    perche: 'È il Windows per server di quegli anni, accanto ai Linux aziendali. Non riceve più correzioni: meglio tenerlo scollegato da internet.',
+    alt: ['Red Hat Enterprise Linux 3 o 4'] },
+  srv2008: { nome: 'Windows Server 2008', gruppo: 'Windows Server',
+    perche: 'È il Windows per server di quegli anni, accanto ai Linux aziendali. Non riceve più correzioni: meglio tenerlo scollegato da internet.',
+    alt: ['Windows Server 2003', 'Red Hat Enterprise Linux 5', 'VMware ESX'] },
+  srv2008r2: { nome: 'Windows Server 2008 R2', gruppo: 'Windows Server',
+    perche: 'È la versione per server di Windows 7, quella tipica di queste macchine. Non riceve più correzioni: meglio tenerlo scollegato da internet.',
+    alt: ['Red Hat Enterprise Linux 5 o 6', 'VMware ESXi'] },
+  srv2012r2: { nome: 'Windows Server 2012 R2', gruppo: 'Windows Server',
+    perche: 'È il Windows per server tipico di queste macchine, usate spesso anche con Linux o VMware. Non riceve più correzioni: meglio tenerlo scollegato da internet.',
+    alt: ['Red Hat Enterprise Linux 6 o 7', 'VMware ESXi'] },
+  srv2016: { nome: 'Windows Server 2016', gruppo: 'Windows Server',
+    perche: 'È il Windows per server di quel periodo. Molte di queste macchine giravano però con Linux o VMware.',
+    alt: ['Red Hat Enterprise Linux 7', 'VMware ESXi'] },
+  srv2019: { nome: 'Windows Server 2019', gruppo: 'Windows Server',
+    perche: 'È il Windows per server di quel periodo. Molte di queste macchine giravano però con Linux o VMware.',
+    alt: ['Red Hat Enterprise Linux 7 o 8', 'VMware ESXi'] },
+  linuxsrv: { nome: 'Linux per server', gruppo: 'Linux dell’epoca',
+    perche: 'È un chip da apparati di rete, archivi NAS o calcolo scientifico: girava di solito con Linux o con il sistema del produttore.',
+    alt: ['FreeBSD, su firewall e NAS'] },
+  xpe: { nome: 'Windows XP Embedded', gruppo: 'Windows Embedded e IoT',
+    perche: 'È il Windows per casse, terminali e macchinari di quegli anni. Non riceve più correzioni: meglio tenerlo scollegato da internet.',
+    alt: ['Linux su misura', 'Windows CE'] },
+  wes7: { nome: 'Windows Embedded Standard 7', gruppo: 'Windows Embedded e IoT',
+    perche: 'È Windows 7 in versione componibile, per casse, chioschi e macchinari. Non riceve più correzioni: meglio tenerlo scollegato da internet.',
+    alt: ['Linux su misura'] },
+  we81: { nome: 'Windows Embedded 8.1 Industry', gruppo: 'Windows Embedded e IoT',
+    perche: 'È Windows 8.1 per casse, chioschi e macchinari. Non riceve più correzioni: meglio tenerlo scollegato da internet.',
+    alt: ['Windows Embedded Standard 7', 'Linux su misura'] },
+  w10iot: { nome: 'Windows 10 IoT Enterprise', gruppo: 'Windows Embedded e IoT',
+    perche: 'È il Windows 10 per casse, chioschi e macchinari, con edizioni LTSC supportate per molti anni.',
+    alt: ['Linux su misura (Yocto)'] },
+  w11iot: { nome: 'Windows 11 IoT Enterprise', gruppo: 'Windows Embedded e IoT',
+    perche: 'È il Windows 11 per casse, chioschi e macchinari: l’edizione LTSC 2024 è supportata per dieci anni.',
+    alt: ['Linux su misura (Yocto)'] },
   itanium: { nome: 'HP-UX 11i', gruppo: 'UNIX e mainframe',
     perche: 'L’architettura Itanium è abbandonata: restano i sistemi per cui fu venduta, ormai fuori supporto.',
     alt: ['OpenVMS', 'Windows Server 2008 R2 per Itanium'] },
@@ -246,6 +329,35 @@ const SISTEMI = {
   tascabile: { nome: 'Il sistema del palmare', gruppo: 'Sistemi storici',
     perche: 'È un chip da palmare: funziona solo con il sistema con cui è stato venduto, come Newton OS o Windows Mobile.', alt: [] },
 };
+
+// Dove girava di solito e che cosa metterci oggi. Nel database r.o è il sistema adatto oggi;
+// qui si ricava quello dell'epoca da anno, formato e uso. oggi = null quando i due coincidono.
+const PC_X86 = new Set(['w11g', 'w11u', 'w11w', 'ubuntuw', 'mintleggero', 'mint', 'mintg', 'mintxfce', 'antix64', 'antix32', 'linux64', 'x86vecchio', 'winxp', 'debiane', 'ubuntus', 'debians']);
+const SENZA_SSE2 = /^K7|Coppermine|Tualatin|Katmai/;
+function sistemi(r) {
+  const o = r.o, y = r.y;
+  const solo = (epoca) => ({ epoca, oggi: null });
+  if (['dos', 'win31', 'win95', 'win98', 'winnt'].includes(o)) return { epoca: o, oggi: SENZA_SSE2.test(r.u) ? 'antix23' : 'freedos' };
+  if (o === 'androidvecchio') return { epoca: y < 2014 ? 'android4' : y < 2016 ? 'android5' : y < 2018 ? 'android6' : 'android8', oggi: o };
+  if (o === 'originale') return solo(/Z2760/.test(r.n) ? 'win8t' : /Z(560|650|670)$/.test(r.n) ? 'win7' : /Z6/.test(r.n) ? o : 'androidintel');
+  if (!PC_X86.has(o) || r.n.startsWith('Centaur')) return solo(o);
+
+  const oggi = o === 'antix32' || o === 'winxp' || o === 'x86vecchio'
+    ? (SENZA_SSE2.test(r.u) ? 'antix23' : o !== 'antix32' || r.u === 'Mendocino' ? 'freedos' : o) : o;
+  if (r.k === 's') {
+    if (y >= 2022) return solo(o);
+    if (/Atom|Phi/.test(r.n)) return { epoca: 'linuxsrv', oggi };
+    return { epoca: y < 2003 ? 'srv2000' : y < 2008 ? 'srv2003' : y < 2010 ? 'srv2008' : y < 2013 ? 'srv2008r2' : y < 2017 ? 'srv2012r2' : y < 2019 ? 'srv2016' : 'srv2019', oggi };
+  }
+  if (r.k === 'e') return { epoca: y < 2010 ? 'xpe' : y < 2013 ? 'wes7' : y < 2015 ? 'we81' : y >= 2022 && r.w11 ? 'w11iot' : 'w10iot', oggi };
+  if (r.w11 && (y >= 2022 || r.u.startsWith('Alder Lake'))) return solo(o);
+  const atom = r.n.startsWith('Intel Atom'), portatile = r.f !== 'd';
+  const epoca = y < 2001 ? 'win98' : y < 2007 ? (r.a === 'x86-64' ? 'winxp64' : 'winxp')
+    : atom && y < 2010 ? 'winxpn' : y < 2009 ? (r.a === 'x86-64' ? 'win7v' : 'winxp')
+    : y < 2013 ? (atom && portatile ? 'win7s' : 'win7') : y < 2015 ? (portatile ? 'win81' : 'win7h')
+    : /^Skylake/.test(r.u) && y < 2017 ? 'win10sky' : 'win10';
+  return { epoca, oggi };
+}
 
 // Il giudizio in una parola, dal punteggio complessivo
 const GIUDIZI = [
